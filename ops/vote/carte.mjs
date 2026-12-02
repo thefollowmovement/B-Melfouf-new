@@ -99,6 +99,8 @@ const autres = {
 	Auxerre: [47.7979, 3.5714], Beaune: [47.026, 4.84], 'Mâcon': [46.3069, 4.8287], Dijon: [47.322, 5.0415], 'Genève': [46.2044, 6.1432],
 	Annecy: [45.8992, 6.1294], Grenoble: [45.1885, 5.7245], Lille: [50.6292, 3.0573], Strasbourg: [48.5734, 7.7521], Nantes: [47.2184, -1.5536],
 	Bordeaux: [44.8378, -0.5792], Toulouse: [43.6047, 1.4442], Marseille: [43.2965, 5.3698],
+	// Lieu de la panne (entre Beaune et Mâcon) : pas de repère affiché, le van s'y arrête.
+	Tournus: [46.5636, 4.9092],
 };
 for (const [nom, [lat, lon]] of Object.entries(autres)) villes[nom] = proj([lon, lat]).map(v => +v.toFixed(2));
 // Repères du décor : sommets et massifs (lat, lon, taille), lacs (lat, lon, rayons, angle).

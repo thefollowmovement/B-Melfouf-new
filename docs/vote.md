@@ -4,7 +4,8 @@ Page « La Box du peuple » de la campagne Fuze Tea × Big M (décembre 2026) : 
 
 ## Ce que voit le visiteur
 
-1. **Première visite : le trajet.** La page est une carte de France. En faisant défiler, un van avec quatre passagers part de Paris, s'arrête chez Big M Chambéry (les box sortent du restaurant et montent à bord), puis grimpe jusqu'à Tignes. Cinq textes accompagnent le trajet, un bouton « Passer » mène au vote.
+1. **Première visite : le trajet.** La page est une carte de France. En faisant défiler, un van avec quatre passagers part de Paris. En Bourgogne, une roue s'échappe : une vache charolaise la renvoie d'un coup de tête. Le van passe Lyon, s'arrête chez Big M Chambéry (les box sortent du restaurant et montent à bord), grimpe sous la neige devant une marmotte qui siffle, et arrive à Tignes : la piste apparaît et un skieur par box descend en slalom (l'un d'eux fait un tonneau) jusqu'à la bannière « À vous de voter ! ». Chaque skieur porte le dossard de sa box et a pour tête la photo de son influenceur. Sept textes accompagnent le trajet, un bouton « Passer » mène au vote.
+   - **Au toucher** (ou au clic) : le van klaxonne (« Pouet ! », avec un son), la vache meugle, la marmotte siffle, un skieur saute.
 2. **Le vote.** Une carte par box : visuel, nom, contenu, et l'influenceur qui la défend (photo ronde ou initiales, nom, icônes TikTok, Instagram, Snapchat vers ses comptes). « Voter pour cette box », puis « Confirmer mon vote ». Un vote par navigateur.
 3. **Visites suivantes.** Le trajet ne s'affiche plus : la page s'ouvre sur le vote, avec le décompte (pourcentages et nombre de votes) et le rappel de son vote. Un lien « Revoir le trajet » le relance.
 4. **À la date de fin** (par défaut vendredi 4 décembre 2026 à 12 h, heure de Paris) : les votes se ferment et la page annonce la box gagnante (« La Box du peuple, c'est la … »), ou l'égalité.
@@ -17,11 +18,12 @@ Avec « animations réduites » réglé sur l'appareil, le trajet n'est jamais m
 |---|---|
 | Suivi des votes | Total, connexions différentes, votes par box (mis à jour toutes les 20 s), par heure sur 48 h, par jour, connexions de 5 votes ou plus, export CSV, remise à zéro (après les essais) |
 | Box et influenceurs | Influenceurs : photo, nom, TikTok, Instagram, Snapchat (adresse du profil ou `@identifiant`). Box : visuel, nom, contenu, influenceur. Flèches pour l'ordre, « Retirer », lignes à ajouter |
-| Réglages | Date de fin et d'annonce, résultats visibles après le vote ou cachés jusqu'à l'annonce, trajet animé, votes par connexion et par jour, page du vote, titre, accroche, marque partenaire et son logo, lien « Suivez l'aventure », fiche du restaurant de l'arrêt, mentions |
+| Réglages | Date de fin et d'annonce, résultats visibles après le vote ou cachés jusqu'à l'annonce, trajet animé, votes par connexion et par jour, page du vote, titre, accroche, marque partenaire, logo de la campagne, lien « Suivez l'aventure », fiche du restaurant de l'arrêt, mentions |
 
 - Un nouvel influenceur peut être choisi pour une box dans le même enregistrement.
 - Retirer un influenceur laisse ses box sans influenceur (pas de pastille). Retirer une box retire ses votes du décompte ; son identifiant n'est jamais redonné à une autre.
 - Les quatre visuels livrés (`assets/img/box-1…4.webp`) servent tant qu'aucune image n'est choisie.
+- Le logo de la campagne livré (`assets/img/logo-campagne.webp`, « Big M × Fuze Tea ») sert tant qu'aucun n'est choisi ; sans marque partenaire, la page montre le logo de Big M seul.
 
 ## Mise en place
 
@@ -37,10 +39,15 @@ Avec « animations réduites » réglé sur l'appareil, le trajet n'est jamais m
 - **Contre le bourrage** : un vote par navigateur ; `limite_ip` votes par connexion et par 24 h (20 par défaut : un Wi-Fi ou un réseau mobile est partagé par beaucoup de monde) ; jeton daté et signé remis avec l'état du vote, accepté entre 2 secondes et 12 heures ; champ piège `site`. Ce n'est pas un scrutin : quelqu'un de décidé peut voter depuis plusieurs navigateurs. L'onglet Suivi montre les connexions qui votent beaucoup.
 - **Page en cache** : rien de ce qui dépend du visiteur ou de l'heure n'est dans le HTML. `assets/vote.js` lit `GET bigm/v1/vote` (jamais en cache) : vote ouvert ou clos, choix du navigateur, décompte, gagnants. Enregistrer les réglages vide LiteSpeed Cache.
 - **Résultats** : `resultats` = `direct` (décompte donné à tous par l'API, affiché après avoir voté) ou `fin` (aucun chiffre dans l'API avant la date de fin : seul l'admin les voit).
-- **Trajet** (`inc/rendu.php`, `assets/vote.js`, `assets/vote.css`) : section de 520 vh, scène collante. La carte est un SVG dont le `viewBox` suit le van (net à tous les zooms) ; van et repères sont en HTML par-dessus. Vu une fois (`localStorage` `bigm_vote_vu`, posé en fin de trajet ou par « Passer »), il est masqué dès le premier affichage par un script en ligne dans l'en-tête de la page.
+- **Trajet** (`inc/scene.php`, `assets/trajet.js`, `assets/vote.js`, `assets/vote.css`) : section de 780 vh, scène collante. La scène est une **composition HyperFrames** : une seule ligne de temps GSAP en pause, de 40 secondes, inscrite dans `window.__timelines.trajet`. Tout ce qui est à l'écran ne dépend que du temps :
+  - `rendre(t)` calcule la caméra (le `viewBox` de la carte SVG suit le van, net à tous les zooms), le van (position sur le tracé, posture : roue manquante, poids des box, virages), les repères, la vache et la marmotte (posées sur la carte), les box de l'arrêt et les skieurs (slalom, tonneau, traces) ;
+  - la ligne de temps joue les gags : roue qui s'échappe et revient, fumée, triangle, coup de tête de la vache, bulles, marmotte, piste qui monte, bannière, textes des étapes.
+  - Sur la page, `vote.js` fait avancer la ligne de temps avec le défilement (`aller(t)`, rattrapage en douceur) ; la scène est reconstruite quand l'écran change de taille et quand les polices sont chargées. Vu une fois (`localStorage` `bigm_vote_vu`, posé en fin de trajet ou par « Passer »), le trajet est masqué dès le premier affichage par un script en ligne dans l'en-tête de la page.
+  - GSAP 3.15 (licence standard, gratuite) est servi par le site (`assets/gsap.min.js`), chargé seulement quand le trajet est activé.
+- **En vidéo** : la même scène se rend avec HyperFrames, image par image. `python3 ops/vote/film.py <adresse de la page> <dossier>` écrit le projet (scène seule sur 1080 × 1920, images copiées, liens retirés), puis `npx hyperframes check` et `npx hyperframes render` dans ce dossier. En vidéo (classe `bv--film`), pas de transition ni d'animation sans fin.
 - **Données personnelles** : aucun cookie. Dans le navigateur (`localStorage`) : identifiant du vote, box choisie, trajet déjà vu. Sur le serveur : la box, l'heure et deux empreintes (identifiant, adresse IP), sans nom ni e-mail.
 - **Boutons flottants** : celui des promos (StoreLocatore) et celui du jeu concours ne s'affichent pas sur la page du vote.
-- **Carte** : `inc/carte-donnees.php` est fabriqué par `ops/vote/carte.mjs` (contours Natural Earth, domaine public ; itinéraire Paris, Auxerre, Beaune, Mâcon, Lyon, Chambéry, Albertville, Bourg-Saint-Maurice, Tignes). Ne pas le modifier à la main.
+- **Carte** : `inc/carte-donnees.php` est fabriqué par `ops/vote/carte.mjs` (contours Natural Earth, domaine public ; itinéraire Paris, Auxerre, Beaune, Mâcon, Lyon, Chambéry, Albertville, Bourg-Saint-Maurice, Tignes ; la panne est à Tournus). Ne pas le modifier à la main.
 
 ## API REST
 
@@ -53,8 +60,9 @@ Avec « animations réduites » réglé sur l'appareil, le trajet n'est jamais m
 
 ## Tests
 
-- `wp eval-file tests/wp/test-bigm-vote.php --user=<admin>` : 57 vérifications (réglages, identifiants jamais réutilisés, liens des réseaux, pourcentages, jeton, vote, plafond par connexion, résultats cachés, clôture, box retirée, API REST, page). Les réglages et les votes du site sont remis à la fin.
-- Navigateur (Chromium, 1440 et 390 px) : trajet à dix moments du défilement, « Passer », visite suivante sans trajet, « Revoir le trajet », vote et rechargement, résultats cachés, annonce de la gagnante, animations réduites, écran d'administration (ajout, ordre, retrait, réglages, export, remise à zéro, suivi en direct) ; axe-core sans violation.
+- `wp eval-file tests/wp/test-bigm-vote.php --user=<admin>` : 63 vérifications (réglages, identifiants jamais réutilisés, liens des réseaux, pourcentages, jeton, vote, plafond par connexion, résultats cachés, clôture, box retirée, API REST, page, scène du trajet, skieurs, logo de campagne). Les réglages et les votes du site sont remis à la fin.
+- Navigateur (Chromium, 1440 et 390 px) : trajet à 24 instants de la ligne de temps (panne, vache, box, marmotte, piste), toucher du van, de la vache, de la marmotte et d'un skieur, écran tourné, « Passer », visite suivante sans trajet, « Revoir le trajet », vote et rechargement, résultats cachés, annonce de la gagnante, animations réduites, écran d'administration (ajout, ordre, retrait, réglages, export, remise à zéro, suivi en direct) ; axe-core sans violation.
+- HyperFrames 0.9.56 : `check` sans erreur (lint, exécution, mise en page, mouvement), images relues à dix instants, rendu MP4 de 40 s.
 
 ## À retirer après la campagne
 

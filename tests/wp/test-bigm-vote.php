@@ -174,14 +174,28 @@ $ok( 200 === $rep->get_status() && 'Titre par l’API' === bigm_vote_reglages()[
 
 WP_CLI::log( 'Page' );
 update_option( 'bigm_vote', bigm_vote_defauts(), false );
+bigm_vote_scripts();
 $html = bigm_vote_rendu();
 $ok( 4 === substr_count( $html, 'data-bv-box="' ) && 4 === substr_count( $html, 'data-bv-voter' ), '4 box avec leur bouton' );
 $ok( str_contains( $html, 'data-bv-trajet' ) && str_contains( $html, 'data-bv-van' ) && 4 === substr_count( $html, 'data-bv-colis' ), 'trajet : carte, van et les 4 box de l’arrêt' );
+$ok( wp_script_is( 'bigm-vote-trajet', 'enqueued' ) && wp_script_is( 'bigm-vote-gsap', 'registered' ) && str_contains( (string) wp_scripts()->registered['bigm-vote-gsap']->src, BIGM_VOTE_URL ), 'ligne de temps du trajet et GSAP chargés depuis le site' );
+$ok( 7 === substr_count( $html, 'data-bv-etape' ) && str_contains( $html, 'data-panne="' ) && str_contains( $html, 'data-bv-roue-folle' ) && str_contains( $html, 'data-bv-vache' ) && str_contains( $html, 'data-bv-marmotte' ), 'gags : 7 étapes, lieu de la panne, roue, vache, marmotte' );
+$ok( 4 === substr_count( $html, 'data-bv-skieur>' ) && 4 === substr_count( $html, 'data-bv-trace ' ) && 2 === substr_count( $html, 'data-bv-skieur-nom>13familly<' ) && ! str_contains( $html, '<image ' ), 'piste : un skieur par box, au nom de son influenceur, visage dessiné sans photo' );
+$ok( 2 === substr_count( $html, 'assets/img/logo-campagne.webp' ) && 2 === substr_count( $html, 'alt="Big M × Fuze Tea"' ), 'logo de la campagne en haut du trajet et au-dessus du titre' );
 $ok( 2 === substr_count( $html, 'href="https://www.tiktok.com/@13familly"' ) && 1 === substr_count( $html, 'href="https://www.instagram.com/moulay.sk/"' ), 'liens des influenceurs sur leurs box' );
 $ok( ! str_contains( $html, 'bv-reseau--snapchat' ) && substr_count( $html, 'class="bv-reseau' ) === substr_count( $html, 'target="_blank" rel="noopener" aria-label="' ) - 0, 'réseau non renseigné : pas d’icône ; liens en nouvel onglet avec un nom' );
 $ok( str_contains( $html, 'data-fin="' . bigm_vote_fin_ts() . '"' ) && ! preg_match( '/data-bv-(total|gagnant-titre)[^>]*>[^<]/', $html ), 'date dans la page, aucun chiffre ni gagnant dans le HTML (page en cache)' );
 bigm_vote_enregistrer_reglages( array( 'animation' => '0' ) );
 $ok( ! str_contains( bigm_vote_rendu(), 'data-bv-trajet' ) && ! str_contains( bigm_vote_rendu(), 'data-bv-revoir' ), 'trajet désactivé : la page ne montre que le vote' );
+$image = get_posts( array( 'post_type' => 'attachment', 'post_mime_type' => 'image', 'post_status' => 'inherit', 'posts_per_page' => 1, 'fields' => 'ids' ) );
+if ( $image ) {
+	bigm_vote_enregistrer_reglages( array( 'animation' => '1', 'influenceurs' => array_map( static fn( $i ) => 'i2' === $i['id'] ? array_merge( $i, array( 'photo' => $image[0] ) ) : $i, bigm_vote_reglages()['influenceurs'] ) ) );
+	$html = bigm_vote_rendu();
+	$ok( 1 === substr_count( $html, '<image href="' ) && str_contains( $html, 'clip-path="url(#bv-tete-3)"' ), 'photo d’un influenceur : elle devient la tête de son skieur (dossard 3)' );
+	bigm_vote_enregistrer_reglages( array( 'animation' => '0', 'partenaire' => '' ) );
+	$ok( ! str_contains( bigm_vote_rendu(), 'logo-campagne' ), 'sans marque partenaire : pas de logo de campagne' );
+	bigm_vote_enregistrer_reglages( array( 'partenaire' => 'Fuze Tea' ) );
+}
 bigm_vote_enregistrer_reglages( array( 'influenceurs' => array( array( 'id' => 'i1', 'nom' => '13familly', 'snapchat' => 'treize.snap' ) ) ) );
 $html = bigm_vote_rendu();
 $ok( 2 === substr_count( $html, 'href="https://www.snapchat.com/add/treize.snap"' ) && 2 === substr_count( $html, 'class="bv-inf"' ), 'Snapchat renseigné : icône ajoutée ; box sans influenceur : pas de pastille' );

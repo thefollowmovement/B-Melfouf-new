@@ -381,8 +381,10 @@ function bigm_vote_admin_reglages(): void {
 				<td><textarea id="bva-accroche" name="bv[accroche]" rows="3" class="large-text"><?php echo esc_textarea( (string) $r['accroche'] ); ?></textarea></td></tr>
 			<tr><th scope="row"><label for="bva-partenaire">Marque partenaire</label></th>
 				<td><input type="text" id="bva-partenaire" name="bv[partenaire]" value="<?php echo esc_attr( (string) $r['partenaire'] ); ?>" class="regular-text">
-					<?php echo bigm_vote_admin_media( 'bv[logo]', (int) $r['logo'], BIGM_VOTE_URL . 'assets/img/fuze-tea.webp', 'le logo du partenaire', true ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
-					<p class="description">Son logo s’affiche à côté de celui de Big M<?php echo $logo ? '' : ' (logo Fuze Tea livré avec l’extension tant qu’aucun n’est choisi)'; ?>. Nom vide : pas de logo partenaire.</p></td></tr>
+					<p class="description">Nom vide : la page montre le logo de Big M seul.</p></td></tr>
+			<tr><th scope="row">Logo de la campagne</th>
+				<td><?php echo bigm_vote_admin_media( 'bv[logo]', (int) $r['logo'], BIGM_VOTE_URL . 'assets/img/logo-campagne.webp', 'le logo de la campagne' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+					<p class="description">Les deux marques réunies, sur fond transparent : en haut du trajet et au-dessus du titre<?php echo $logo ? '' : ' (logo « Big M × Fuze Tea » livré avec l’extension tant qu’aucun n’est choisi)'; ?>.</p></td></tr>
 			<tr><th scope="row"><label for="bva-suivre-texte">Lien « Suivez l’aventure »</label></th>
 				<td><input type="text" id="bva-suivre-texte" name="bv[suivre_texte]" value="<?php echo esc_attr( (string) $r['suivre_texte'] ); ?>" class="regular-text">
 					<label class="screen-reader-text" for="bva-suivre-url">Adresse du lien</label>

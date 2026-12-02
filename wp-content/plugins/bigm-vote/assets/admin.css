@@ -47,7 +47,10 @@
 .bva-media__boutons { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
 .bva-media__retirer { color: #b32d2e; font-size: 12px; }
 .bva-media__retirer[hidden] { display: none; }
-.form-table .bva-media { margin-top: 10px; }
+.form-table .bva-media { margin-top: 0; }
+/* Logo de la campagne : image large, montrée en entier. */
+.form-table .bva-media__apercu { flex-basis: 170px; width: 170px; height: 64px; background: #fff; }
+.form-table .bva-media__apercu img { object-fit: contain; }
 
 @media (max-width: 960px) {
 	.bva-lignes thead { display: none; }

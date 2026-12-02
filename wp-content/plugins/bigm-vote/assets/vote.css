@@ -16,6 +16,7 @@
   --bv-haut: 100px;   /* place de l'en-tête collant du site */
   --bv-bas: 22px;     /* place de la barre d'onglets sur mobile */
   --bv-van: clamp(128px, 34vw, 190px);   /* largeur du van */
+  --bv-g: calc(var(--bv-van) / 10);      /* unité des gags : un dixième du van */
   color: var(--bv-ink);
   font-family: var(--bv-texte);
 }
@@ -27,7 +28,8 @@
 .bv-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ---------- trajet ---------- */
-.bv-trajet { position: relative; height: 520vh; background: var(--bv-mer); }
+/* 40 secondes de ligne de temps (trajet.js), que le défilement fait avancer. */
+.bv-trajet { position: relative; height: 780vh; background: var(--bv-mer); }
 /* Déjà vu, ou animations réduites : la page s'ouvre sur le vote. */
 .bv-vu .bv-trajet { display: none; }
 @media (prefers-reduced-motion: reduce) { .bv-trajet { display: none; } }
@@ -58,6 +60,9 @@
 .bv-repere__in { position: relative; display: flex; align-items: center; gap: 7px; transition: transform .45s cubic-bezier(.22, 1, .36, 1); }
 .bv-repere__pt { flex: 0 0 auto; width: 12px; height: 12px; margin: -6px 0 -6px -6px; border-radius: 50%; background: var(--bv-ink); box-shadow: 0 0 0 3px #fff; display: grid; place-items: center; }
 .bv-repere__nom { padding: 4px 9px; border-radius: 999px; background: rgba(255, 255, 255, .92); box-shadow: 0 1px 0 rgba(43, 20, 6, .08), 0 6px 14px -8px rgba(43, 20, 6, .4); }
+/* Paris : la tour Eiffel dans une pastille. */
+.bv-repere--depart .bv-repere__pt { width: 26px; height: 26px; margin: -13px 0 -13px -13px; color: var(--bv-yellow); }
+.bv-repere--depart .bv-repere__pt svg { width: 17px; height: 17px; }
 .bv-repere--passage { font-size: 12px; color: var(--bv-muted); }
 .bv-repere--passage .bv-repere__pt { width: 8px; height: 8px; margin: -4px 0 -4px -4px; background: var(--bv-muted); box-shadow: 0 0 0 2px #fff; }
 .bv-repere--ville { font-size: 11px; font-weight: 500; color: #7d6455; }
@@ -80,11 +85,10 @@
 
 /* Le van. */
 .bv-van { position: absolute; left: 0; top: 0; z-index: 3; width: var(--bv-van); margin: 0; pointer-events: none; will-change: transform; }
-.bv-van__caisse { transform: translate(-50%, -62%); filter: drop-shadow(0 8px 10px rgba(43, 20, 6, .22)); }
+/* Pivot sur la roue avant : quand la roue arrière s'en va, c'est l'arrière qui tombe. */
+.bv-van__caisse { position: relative; z-index: 2; transform: translate(-50%, -62%); transform-origin: 74.5% 96%; filter: drop-shadow(0 8px 10px rgba(43, 20, 6, .22)); pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .bv-van__svg { display: block; width: 100%; height: auto; overflow: visible; }
-.bv-van.is-roule .bv-van__svg { animation: bv-cahot .42s ease-in-out infinite alternate; }
-@keyframes bv-cahot { to { transform: translateY(-2px) rotate(-.6deg); } }
-.bv-van__colis { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.bv-van__colis { position: absolute; left: 0; top: 0; z-index: 3; width: 0; height: 0; }
 .bv-van__colis img { position: absolute; left: 0; top: 0; width: clamp(54px, 15vw, 78px); max-width: none; height: auto; margin: 0; transform: translate(-50%, -50%) scale(0); filter: drop-shadow(0 8px 10px rgba(43, 20, 6, .3)); will-change: transform; }
 
 /* Neige (de plus en plus dense en approchant des Alpes). */
@@ -108,12 +112,13 @@
 @keyframes bv-flocon { to { transform: translate(34px, 108vh); } }
 
 /* Bandeau du haut : logos, fil du trajet, kilomètres. */
-.bv-hud { position: absolute; left: 0; right: 0; top: var(--bv-haut); z-index: 4; display: flex; flex-direction: column; align-items: center; gap: 10px; padding-inline: 16px; pointer-events: none; }
+.bv-hud { position: absolute; left: 0; right: 0; top: var(--bv-haut); z-index: 6; display: flex; flex-direction: column; align-items: center; gap: 10px; padding-inline: 16px; pointer-events: none; }
 .bv-logos { display: flex; align-items: center; justify-content: center; gap: 12px; font: 600 20px/1 var(--bv-titres); color: var(--bv-ink); }
 .bv-logos img { width: 56px; height: 56px; object-fit: contain; }
-.bv-logos__partenaire { border-radius: 50%; }
+.bv-logos .bv-logos__campagne { width: auto; height: clamp(64px, 11vw, 92px); max-width: 100%; }
 .bv-logos--hud { gap: 8px; font-size: 16px; }
 .bv-logos--hud img { width: 40px; height: 40px; }
+.bv-logos--hud .bv-logos__campagne { width: auto; height: 46px; }
 .bv-hud__trajet { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 999px; background: rgba(255, 255, 255, .94); box-shadow: 0 0 0 1px rgba(43, 20, 6, .06), 0 10px 24px -14px rgba(43, 20, 6, .45); font: 600 14px/1 var(--bv-titres); }
 .bv-hud__fil { position: relative; width: clamp(70px, 22vw, 180px); height: 6px; border-radius: 3px; background: var(--bv-tile); overflow: hidden; }
 .bv-hud__fil i { position: absolute; inset: 0; transform-origin: 0 50%; transform: scaleX(0); background: var(--bv-orange); border-radius: 3px; }
@@ -121,9 +126,10 @@
 
 /* Étapes : une carte de texte à la fois, en bas. */
 /* « .bv » devant : le thème remet à zéro le padding des listes qui portent une classe. */
-.bv .bv-etapes { position: absolute; left: 0; right: 0; bottom: var(--bv-bas); z-index: 4; display: grid; margin: 0; padding: 0 16px; list-style: none; justify-items: center; }
-.bv-etape { grid-area: 1 / 1; align-self: end; width: min(100%, 460px); padding: 18px 20px 20px; border-radius: 24px; background: rgba(255, 255, 255, .96); box-shadow: 0 0 0 1px rgba(43, 20, 6, .06), 0 22px 44px -22px rgba(43, 20, 6, .5); opacity: 0; visibility: hidden; transform: translateY(16px); transition: opacity .35s ease, transform .45s cubic-bezier(.22, 1, .36, 1), visibility 0s .35s; }
-.bv-etape.is-la { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.bv .bv-etapes { position: absolute; left: 0; right: 0; bottom: var(--bv-bas); z-index: 6; display: grid; margin: 0; padding: 0 16px; list-style: none; justify-items: center; }
+.bv-etape { grid-area: 1 / 1; align-self: end; width: min(100%, 460px); padding: 18px 20px 20px; border-radius: 24px; background: rgba(255, 255, 255, .96); box-shadow: 0 0 0 1px rgba(43, 20, 6, .06), 0 22px 44px -22px rgba(43, 20, 6, .5); opacity: 0; visibility: hidden; }
+/* L'apparition est jouée par la ligne de temps (trajet.js) ; la classe ne règle que la visibilité (liens, lecteurs d'écran). */
+.bv-etape.is-la { opacity: 1; visibility: visible; }
 .bv-etape .bv-etape__sur { font: 600 12px/1 var(--bv-titres); letter-spacing: .08em; text-transform: uppercase; color: var(--bv-btn); }
 .bv-etape .bv-etape__titre { margin-top: 6px; font: 600 clamp(22px, 5.4vw, 28px)/1.1 var(--bv-titres); color: var(--bv-ink); }
 .bv-etape p + p { margin-top: 8px; }
@@ -132,9 +138,10 @@
 .bv-etape .bv-btn { margin-top: 4px; }
 .bv-defile { display: flex; align-items: center; gap: 8px; margin-top: 12px !important; font: 600 14px/1 var(--bv-titres) !important; color: var(--bv-ink) !important; }
 .bv-defile svg { width: 20px; height: 20px; animation: bv-descend 1.4s ease-in-out infinite; }
+.bv-etape .bv-astuce { margin-top: 4px; font-size: 13.5px; }
 @keyframes bv-descend { 50% { transform: translateY(5px); } }
 
-.bv-passer { position: absolute; right: 14px; top: calc(var(--bv-haut) + 2px); z-index: 5; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 999px; background: rgba(255, 255, 255, .94); box-shadow: 0 0 0 1px rgba(43, 20, 6, .08); color: var(--bv-ink); font: 600 14px/1 var(--bv-titres); text-decoration: none; }
+.bv-passer { position: absolute; right: 14px; top: calc(var(--bv-haut) + 2px); z-index: 7; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 999px; background: rgba(255, 255, 255, .94); box-shadow: 0 0 0 1px rgba(43, 20, 6, .08); color: var(--bv-ink); font: 600 14px/1 var(--bv-titres); text-decoration: none; }
 .bv-passer svg { width: 16px; height: 16px; }
 .bv-passer:hover { background: #fff; color: var(--bv-btn); }
 @media (max-width: 760px) {
@@ -148,6 +155,82 @@
   .bv-scene::after { height: 30%; }
   .bv-passer { right: max(24px, calc((100vw - 1240px) / 2 + 24px)); }
 }
+
+/* ---------- gags du trajet (animés par la ligne de temps) ---------- */
+.bv-gags { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.bv-gags > * { position: absolute; }
+/* La roue qui s'échappe : posée sur l'essieu arrière, invisible tant qu'elle tient. */
+.bv-roue-folle { z-index: 3; left: calc(var(--bv-g) * -3.044); top: calc(var(--bv-g) * .242); width: calc(var(--bv-g) * 1.36); height: calc(var(--bv-g) * 1.36); opacity: 0; }
+.bv-roue-folle svg { display: block; width: 100%; height: 100%; }
+.bv-fumee { z-index: 1; left: calc(var(--bv-g) * -3.2); top: calc(var(--bv-g) * .6); }
+.bv-fumee i { position: absolute; left: 0; top: 0; width: calc(var(--bv-g) * 1.1); height: calc(var(--bv-g) * 1.1); margin: calc(var(--bv-g) * -.55); border-radius: 50%; background: radial-gradient(closest-side, #d9d1c8 45%, rgba(217, 209, 200, 0)); opacity: 0; }
+.bv-triangle { z-index: 1; left: calc(var(--bv-g) * -8.2); top: calc(var(--bv-g) * -.1); width: calc(var(--bv-g) * 1.9); transform-origin: 50% 100%; }
+.bv-triangle svg { display: block; width: 100%; height: auto; }
+/* Bulles : paroles en blanc, onomatopées en jaune. */
+.bv-bulle { z-index: 5; left: calc(var(--bv-g) * .4); bottom: calc(var(--bv-g) * 3.9); padding: .42em .8em; border-radius: 1em 1em 1em .25em; background: #fff; color: var(--bv-ink); font: 600 clamp(13px, calc(var(--bv-g) * .95), 18px)/1.15 var(--bv-titres); white-space: nowrap; box-shadow: 0 0 0 2px var(--bv-ink), 0 8px 16px -8px rgba(43, 20, 6, .5); transform-origin: 0 100%; opacity: 0; pointer-events: none; }
+.bv-bulle--cri { padding: .3em .7em; border-radius: .5em; background: var(--bv-yellow); font-size: clamp(15px, calc(var(--bv-g) * 1.15), 22px); letter-spacing: .02em; text-transform: uppercase; }
+/* Au départ, le van est tout en haut de la carte : la bulle se met devant lui, pas au-dessus. */
+.bv-bulle[data-bv-bulle="depart"] { left: calc(var(--bv-g) * 5.4); bottom: calc(var(--bv-g) * 1.1); transform-origin: 0 50%; border-radius: 1em 1em 1em .25em; }
+.bv-bulle[data-bv-bulle="psch"], .bv-bulle[data-bv-bulle="clac"] { left: auto; right: calc(var(--bv-g) * 4.7); bottom: calc(var(--bv-g) * 1.5); transform-origin: 100% 100%; border-radius: .5em; }
+/* Réponse à un toucher (van, vache, marmotte). */
+.bv-clic { position: absolute; z-index: 6; left: calc(var(--bv-g) * 2.2); bottom: calc(var(--bv-g) * 5.6); padding: .3em .7em; border-radius: .5em; background: var(--bv-orange); color: #fff; font: 600 clamp(15px, calc(var(--bv-g) * 1.1), 20px)/1.15 var(--bv-titres); text-transform: uppercase; white-space: nowrap; box-shadow: 0 0 0 2px var(--bv-ink); opacity: 0; pointer-events: none; }
+.is-clic > .bv-clic, .is-clic > .bv-gags > .bv-clic { animation: bv-clic .9s cubic-bezier(.2, 1.4, .4, 1) both; }
+@keyframes bv-clic { 0% { opacity: 0; transform: scale(.2) rotate(-12deg); } 22% { opacity: 1; transform: scale(1.08) rotate(4deg); } 70% { opacity: 1; transform: scale(1) rotate(-3deg); } 100% { opacity: 0; transform: scale(.9) translateY(-14px); } }
+.bv-van.is-clic .bv-van__svg { animation: bv-saut .45s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes bv-saut { 0%, 100% { transform: none; } 35% { transform: translateY(-9px) rotate(-2deg); } 70% { transform: translateY(1px); } }
+
+/* La vache charolaise et la marmotte : posées sur la carte, comme les repères. */
+.bv-vache, .bv-marmotte { position: absolute; left: 0; top: 0; opacity: 0; pointer-events: auto; cursor: pointer; will-change: transform; -webkit-tap-highlight-color: transparent; }
+.bv-vache__in { position: absolute; left: calc(var(--bv-g) * -3.1); top: calc(var(--bv-g) * -4.25); width: calc(var(--bv-g) * 6.2); }
+.bv-vache__in svg, .bv-marmotte__in svg { display: block; width: 100%; height: auto; overflow: visible; }
+.bv-vache .bv-bulle, .bv-vache .bv-clic { position: absolute; left: auto; right: calc(var(--bv-g) * .2); bottom: calc(var(--bv-g) * 4.7); transform-origin: 100% 100%; }
+.bv-vache.is-clic .bv-vache__in svg, .bv-marmotte.is-clic .bv-marmotte__in svg { animation: bv-secoue .5s ease-in-out; }
+@keyframes bv-secoue { 0%, 100% { transform: none; } 25% { transform: rotate(-5deg); } 60% { transform: rotate(4deg); } }
+.bv-marmotte__in { position: absolute; left: calc(var(--bv-g) * -1.9); top: calc(var(--bv-g) * -3.5); width: calc(var(--bv-g) * 3.8); }
+.bv-marmotte__in svg { overflow: hidden; }
+.bv-marmotte .bv-bulle, .bv-marmotte .bv-clic { position: absolute; left: calc(var(--bv-g) * 1.2); bottom: calc(var(--bv-g) * 3.1); }
+
+/* ---------- arrivée : la piste de Tignes ---------- */
+.bv-piste { position: absolute; inset: 0; z-index: 4; overflow: hidden; visibility: hidden; pointer-events: none; --bv-horizon: 30%; --bv-sk: 56px; }
+.bv-scene.is-pret .bv-piste { visibility: visible; }
+.bv-piste > * { position: absolute; }
+.bv-piste__ciel { inset: 0; background: linear-gradient(#a9d8f0, #e3f3fb 55%); }
+.bv-piste__monts { left: 0; top: calc(var(--bv-horizon) - 21vh); width: 100%; height: 24vh; }
+.bv-piste__pente { left: 0; top: calc(var(--bv-horizon) - 2.5vh); width: 100%; height: calc(100% - var(--bv-horizon) + 2.5vh); }
+.bv-piste__traces { inset: 0; width: 100%; height: 100%; }
+.bv-piste__traces path { fill: none; stroke: #c7dfec; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.bv-sapin { width: calc(var(--bv-sk) * .62); margin: calc(var(--bv-sk) * -.9) 0 0 calc(var(--bv-sk) * -.31); }
+.bv-sapin svg, .bv-porte svg { display: block; width: 100%; height: auto; }
+.bv-porte { width: calc(var(--bv-sk) * .36); margin: calc(var(--bv-sk) * -.6) 0 0 calc(var(--bv-sk) * -.07); }
+.bv-porte--r { color: #e5422e; }
+.bv-porte--b { color: #2f7fc1; }
+.bv-piste__van { width: calc(var(--bv-van) * .62); margin: calc(var(--bv-van) * -.3) 0 0 calc(var(--bv-van) * -.31); filter: drop-shadow(0 5px 6px rgba(43, 20, 6, .2)); }
+.bv .bv-piste__panneau { margin: calc(var(--bv-van) * -.52) 0 0 calc(var(--bv-van) * -.3); padding: 4px 9px; border-radius: 7px; background: var(--bv-ink); color: #fff; font: 600 12px/1.1 var(--bv-titres); white-space: nowrap; }
+.bv .bv-banniere { z-index: 3000; margin: 0; padding: 0 14px; border-left: 4px solid var(--bv-ink); border-right: 4px solid var(--bv-ink); white-space: nowrap; }
+.bv-banniere span { display: block; padding: 9px 18px; border-radius: 6px; background: var(--bv-orange); color: #fff; font: 600 clamp(17px, 4.6vw, 26px)/1 var(--bv-titres); letter-spacing: .03em; text-transform: uppercase; box-shadow: 0 0 0 2px var(--bv-ink), 0 10px 18px -10px rgba(43, 20, 6, .6); }
+/* Un skieur : le script place ses pieds (translate), puis le penche et le grossit (dedans). */
+.bv-skieur { left: 0; top: 0; opacity: 0; pointer-events: auto; cursor: pointer; will-change: transform; -webkit-tap-highlight-color: transparent; }
+.bv-skieur__in { position: absolute; left: calc(var(--bv-sk) * -.5); top: calc(var(--bv-sk) * -1.45); width: var(--bv-sk); transform-origin: 50% 95%; }
+.bv-skieur__svg { display: block; width: 100%; height: auto; overflow: visible; }
+.bv-skieur.is-clic .bv-skieur__svg { animation: bv-bond .5s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes bv-bond { 0%, 100% { transform: none; } 40% { transform: translateY(-34%) rotate(-8deg); } }
+.bv-skieur__nom { position: absolute; left: 0; top: 5px; padding: 2px 7px; border-radius: 999px; background: #fff; color: var(--bv-ink); font: 600 11px/1.3 var(--bv-titres); white-space: nowrap; box-shadow: 0 0 0 1px rgba(43, 20, 6, .12); opacity: 0; }
+.bv-pouf { z-index: 2500; width: calc(var(--bv-sk) * 1.3); height: calc(var(--bv-sk) * .9); margin: calc(var(--bv-sk) * -.7) 0 0 calc(var(--bv-sk) * -.65); border-radius: 50%; background: radial-gradient(closest-side, #fff 55%, rgba(255, 255, 255, 0)); opacity: 0; }
+.bv-piste > .bv-bulle { z-index: 3000; left: auto; bottom: auto; transform-origin: 50% 100%; margin-left: calc(var(--bv-sk) * -.2); }
+
+/* ---------- la même scène en vidéo (HyperFrames, ops/vote/film) ---------- */
+.bv--film { --bv-haut: 26px; --bv-bas: 26px; --bv-van: 150px; }
+.bv--film .bv-trajet { height: auto; }
+.bv--film .bv-scene { position: relative; width: 100%; height: 100%; }
+.bv--film .bv-passer, .bv--film .bv-defile, .bv--film .bv-astuce { display: none; }
+.bv--film .bv-van__caisse, .bv--film .bv-vache, .bv--film .bv-marmotte, .bv--film .bv-skieur { cursor: default; }
+/* En vidéo, chaque image est calculée à part : pas d'animation sans fin ni de transition (horloge du navigateur). */
+.bv--film .bv-neige i { animation-iteration-count: 6; animation-fill-mode: both; }
+.bv--film *, .bv--film *::before, .bv--film *::after { transition: none !important; }
+.bv--film .bv-hud { align-items: center; }
+.bv--film .bv-logos--hud { display: flex; }
+.bv--film .bv-logos--hud .bv-logos__campagne { height: 54px; }
+.bv .bv--film .bv-etapes, .bv--film.bv .bv-etapes { bottom: var(--bv-bas); padding: 0 16px; justify-items: center; }
 
 /* ---------- vote ---------- */
 .bv-vote { position: relative; max-width: 1240px; margin-inline: auto; padding: clamp(36px, 6vw, 72px) clamp(16px, 3vw, 32px) clamp(48px, 7vw, 88px); scroll-margin-top: 80px; }
