@@ -34,7 +34,7 @@ $admin        = get_current_user_id();
 $ip_avant     = $_SERVER['REMOTE_ADDR'] ?? null;
 
 bigm_vote_vider();
-update_option( 'bigm_vote', bigm_vote_defauts(), false );
+update_option( 'bigm_vote', array_merge( bigm_vote_defauts(), array( 'debut' => '', 'fin' => '2026-12-04T12:00' ) ), false );
 $_SERVER['REMOTE_ADDR'] = '203.0.113.7';
 $maintenant             = time();
 $electeur               = static fn( int $n ): string => 'essai-navigateur-' . str_pad( (string) $n, 6, '0', STR_PAD_LEFT );
@@ -140,7 +140,7 @@ $ok( ! isset( $comptes['b3'] ) && 2 === array_sum( $comptes ), 'ses votes ne com
 bigm_vote_enregistrer_reglages( array( 'boxes' => array_merge( bigm_vote_reglages()['boxes'], array( array( 'nom' => 'Nouvelle box' ) ) ) ) );
 $ids = array_column( bigm_vote_reglages()['boxes'], 'id' );
 $ok( ! in_array( 'b3', $ids, true ) && 0 === bigm_vote_comptes( true )[ end( $ids ) ], 'une nouvelle box ne reprend ni son identifiant ni ses votes' );
-update_option( 'bigm_vote', array_merge( bigm_vote_defauts(), array( 'limite_ip' => 20 ) ), false );
+update_option( 'bigm_vote', array_merge( bigm_vote_defauts(), array( 'limite_ip' => 20, 'debut' => '', 'fin' => '2026-12-04T12:00' ) ), false );
 delete_transient( 'bigm_vote_comptes' );
 
 WP_CLI::log( 'API REST' );
@@ -173,7 +173,7 @@ $rep = rest_do_request( $req );
 $ok( 200 === $rep->get_status() && 'Titre par l’API' === bigm_vote_reglages()['titre'] && bigm_vote_reglages()['seq'] >= 4, 'réglages par l’API : modification partielle, compteur protégé' );
 
 WP_CLI::log( 'Page' );
-update_option( 'bigm_vote', bigm_vote_defauts(), false );
+update_option( 'bigm_vote', array_merge( bigm_vote_defauts(), array( 'debut' => '', 'flyer_vote' => '0' ) ), false );
 bigm_vote_scripts();
 $html = bigm_vote_rendu();
 $ok( 4 === substr_count( $html, 'data-bv-box="' ) && 4 === substr_count( $html, 'data-bv-voter' ), '4 box avec leur bouton' );
@@ -200,6 +200,41 @@ bigm_vote_enregistrer_reglages( array( 'influenceurs' => array( array( 'id' => '
 $html = bigm_vote_rendu();
 $ok( 2 === substr_count( $html, 'href="https://www.snapchat.com/add/treize.snap"' ) && 2 === substr_count( $html, 'class="bv-inf"' ), 'Snapchat renseigné : icône ajoutée ; box sans influenceur : pas de pastille' );
 
+WP_CLI::log( 'Ouverture programmée' );
+update_option( 'bigm_vote', bigm_vote_defauts(), false );
+delete_transient( 'bigm_vote_comptes' );
+$debut = bigm_vote_debut_ts();
+$ok( '2026-12-04 12:00' === wp_date( 'Y-m-d H:i', $debut ) && '2026-12-07 12:00' === wp_date( 'Y-m-d H:i', bigm_vote_fin_ts() ), 'par défaut : ouverture vendredi 4 décembre 2026 à 12 h, fin lundi 7 à 12 h' );
+$ok( ! bigm_vote_commence( $debut - 1 ) && bigm_vote_commence( $debut ), 'ouverture à la seconde' );
+$etat = bigm_vote_etat( $electeur( 1 ), $debut - 60 );
+$ok( false === $etat['commence'] && false === $etat['ouvert'] && '' === $etat['jeton'] && null === $etat['boxes'] && null === $etat['total'] && $debut === $etat['debut'], 'avant l’ouverture : ni jeton ni chiffre, date d’ouverture donnée' );
+$e = bigm_vote_voter( 'b1', $electeur( 40 ), bigm_vote_jeton( $debut - 70 ), $debut - 60 );
+$ok( is_wp_error( $e ) && 'bigm_vote_pas_ouvert' === $e->get_error_code(), 'vote avant l’ouverture refusé' );
+$etat = bigm_vote_etat( '', $debut + 5 );
+$ok( true === $etat['commence'] && true === $etat['ouvert'] && '' !== $etat['jeton'] && is_array( $etat['boxes'] ), 'à l’heure dite : vote ouvert' );
+if ( time() < $debut ) {
+	$html = bigm_vote_rendu();
+	$ok( str_contains( $html, 'data-bv-attente' ) && str_contains( $html, 'data-debut="' . $debut . '"' ) && 4 === substr_count( $html, 'data-bv-rebours-' ) - 1 && str_contains( $html, 'assets/img/flyer.webp' ), 'écran d’attente : flyer et compte à rebours (jours, heures, minutes, secondes)' );
+	$ok( ! str_contains( $html, 'data-bv-box' ) && ! str_contains( $html, 'data-bv-scene' ) && ! str_contains( $html, 'box-1' ) && ! str_contains( $html, '13familly' ), 'écran d’attente : ni trajet, ni box, ni influenceur dans le HTML' );
+	$ok( str_contains( $html, 'Rendez-vous <strong>' . bigm_vote_date_texte( $debut ) . '</strong>' ) && 1 === substr_count( $html, '<h1' ), 'écran d’attente : date en toutes lettres, un seul titre principal' );
+	bigm_vote_planifier_ouverture();
+	$ok( $debut === wp_next_scheduled( 'bigm_vote_ouverture' ), 'vidage du cache planifié à l’heure de l’ouverture' );
+	$_GET['apercu'] = '1';
+	$ok( str_contains( bigm_vote_rendu(), 'data-bv-box' ) && str_contains( bigm_vote_rendu(), 'bv-apercu' ), 'aperçu d’un administrateur : la page ouverte, avec un bandeau' );
+	wp_set_current_user( 0 );
+	$ok( str_contains( bigm_vote_rendu(), 'data-bv-attente' ), 'aperçu refusé à un visiteur' );
+	wp_set_current_user( $admin );
+	unset( $_GET['apercu'] );
+}
+bigm_vote_enregistrer_reglages( array( 'debut' => '' ) );
+$html = bigm_vote_rendu();
+$vote = explode( 'id="vote"', $html )[1];
+$ok( ! str_contains( $html, 'data-bv-attente' ) && str_contains( $html, 'data-bv-box' ) && str_contains( $vote, 'class="bv-flyer"' ) && ! str_contains( $vote, 'logo-campagne.webp' ), 'sans date d’ouverture : page ouverte, flyer au-dessus du titre du vote (à la place du logo)' );
+$ok( false === wp_next_scheduled( 'bigm_vote_ouverture' ), 'date retirée : plus de vidage planifié' );
+bigm_vote_enregistrer_reglages( array( 'flyer_vote' => '0' ) );
+$vote = explode( 'id="vote"', bigm_vote_rendu() )[1];
+$ok( ! str_contains( $vote, 'class="bv-flyer"' ) && str_contains( $vote, 'logo-campagne.webp' ), 'case décochée : le logo de la campagne revient au-dessus du titre' );
+
 // Remise en état.
 bigm_vote_vider();
 foreach ( $avant_votes as $ligne ) {
@@ -211,6 +246,7 @@ if ( null === $avant_option ) {
 	update_option( 'bigm_vote', $avant_option, false );
 }
 delete_transient( 'bigm_vote_comptes' );
+bigm_vote_planifier_ouverture();
 if ( null === $ip_avant ) {
 	unset( $_SERVER['REMOTE_ADDR'] );
 } else {

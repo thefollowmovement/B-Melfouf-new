@@ -49,7 +49,28 @@ function bigm_vote_installer(): void {
 		add_option( 'bigm_vote', bigm_vote_defauts(), '', false );
 	}
 	update_option( 'bigm_vote_version', BIGM_VOTE_VERSION );
+	bigm_vote_planifier_ouverture();
 }
+
+/**
+ * À l'heure de l'ouverture, la page en cache (l'écran d'attente) doit laisser la place au trajet et
+ * au vote : sa durée de cache s'arrête à cette heure (inc/rendu.php), et le cache est vidé ici
+ * par une tâche planifiée, par sécurité.
+ */
+function bigm_vote_planifier_ouverture(): void {
+	wp_clear_scheduled_hook( 'bigm_vote_ouverture' );
+	$debut = bigm_vote_debut_ts();
+	if ( $debut > time() ) {
+		wp_schedule_single_event( $debut, 'bigm_vote_ouverture' );
+	}
+}
+add_action(
+	'bigm_vote_ouverture',
+	static function (): void {
+		delete_transient( 'bigm_vote_comptes' );
+		do_action( 'litespeed_purge_all', 'Big M : ouverture du vote des Box' );
+	}
+);
 
 /**
  * Empreinte de la connexion du visiteur (l'adresse IP n'est jamais gardée en clair).
@@ -194,15 +215,19 @@ function bigm_vote_etat( string $electeur = '', ?int $maintenant = null ): array
 	$maintenant = $maintenant ?? time();
 	$r          = bigm_vote_reglages();
 	$termine    = bigm_vote_termine( $maintenant );
-	$montrer    = $termine || 'direct' === $r['resultats'];
+	$commence   = bigm_vote_commence( $maintenant );
+	$montrer    = $commence && ( $termine || 'direct' === $r['resultats'] );
 	$etat       = array(
-		'ouvert'     => ! $termine,
+		'ouvert'     => $commence && ! $termine,
+		// Avant « debut », la page n'est qu'un écran d'attente : ni vote, ni jeton, ni chiffre.
+		'commence'   => $commence,
+		'debut'      => bigm_vote_debut_ts(),
 		'termine'    => $termine,
 		'fin'        => bigm_vote_fin_ts(),
 		'maintenant' => $maintenant,
 		'mode'       => (string) $r['resultats'],
 		'choix'      => bigm_vote_choix( bigm_vote_electeur( $electeur ) ),
-		'jeton'      => $termine ? '' : bigm_vote_jeton( $maintenant ),
+		'jeton'      => $termine || ! $commence ? '' : bigm_vote_jeton( $maintenant ),
 		'total'      => null,
 		'boxes'      => null,
 		'gagnants'   => array(),
@@ -235,6 +260,9 @@ function bigm_vote_voter( string $box, string $electeur, string $jeton, ?int $ma
 	global $wpdb;
 	$maintenant = $maintenant ?? time();
 	$r          = bigm_vote_reglages();
+	if ( ! bigm_vote_commence( $maintenant ) ) {
+		return new WP_Error( 'bigm_vote_pas_ouvert', 'Les votes ne sont pas encore ouverts.', array( 'status' => 403 ) );
+	}
 	if ( bigm_vote_termine( $maintenant ) ) {
 		return new WP_Error( 'bigm_vote_clos', 'Les votes sont clos.', array( 'status' => 403 ) );
 	}
@@ -325,6 +353,8 @@ function bigm_vote_suivi(): array {
 		'total'      => array_sum( $comptes ),
 		'boxes'      => $boxes,
 		'gagnants'   => bigm_vote_gagnants( $comptes ),
+		'commence'   => bigm_vote_commence(),
+		'debut'      => bigm_vote_debut_ts(),
 		'termine'    => bigm_vote_termine(),
 		'fin'        => bigm_vote_fin_ts(),
 		'jours'      => $jours,

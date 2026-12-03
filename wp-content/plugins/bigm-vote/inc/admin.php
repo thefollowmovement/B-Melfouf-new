@@ -156,7 +156,10 @@ function bigm_vote_admin_suivi(): void {
 	$fin     = (int) $s['fin'];
 	$reste   = $fin - time();
 
-	if ( $s['termine'] ) {
+	$debut = (int) $s['debut'];
+	if ( ! $s['commence'] ) {
+		$etat = 'La page ouvre ' . bigm_vote_date_texte( $debut ) . ' (dans ' . human_time_diff( time(), $debut ) . ')';
+	} elseif ( $s['termine'] ) {
 		$etat = 'Votes clos depuis le ' . wp_date( 'j F à G \h i', $fin );
 	} elseif ( $fin ) {
 		$etat = 'Votes ouverts jusqu’au ' . bigm_vote_fin_texte() . ' (' . ( $reste > DAY_IN_SECONDS ? 'encore ' . human_time_diff( time(), $fin ) : 'plus que ' . human_time_diff( time(), $fin ) ) . ')';
@@ -168,14 +171,24 @@ function bigm_vote_admin_suivi(): void {
 		<p class="bva-chiffre"><strong data-bva-total><?php echo esc_html( number_format_i18n( (int) $s['total'] ) ); ?></strong><span>votes</span></p>
 		<p class="bva-chiffre"><strong data-bva-connexions><?php echo esc_html( number_format_i18n( (int) $s['connexions'] ) ); ?></strong><span>connexions différentes</span></p>
 		<p class="bva-chiffre bva-chiffre--texte"><strong><?php echo esc_html( $etat ); ?></strong>
-			<span><?php echo 'fin' === $r['resultats'] ? 'Les visiteurs ne voient le décompte qu’à l’annonce.' : 'Les visiteurs voient le décompte après avoir voté.'; ?></span></p>
+			<span><?php
+			if ( ! $s['commence'] ) {
+				echo 'D’ici là, les visiteurs voient le flyer et le compte à rebours ; aucun vote n’est pris.';
+			} else {
+				echo 'fin' === $r['resultats'] ? 'Les visiteurs ne voient le décompte qu’à l’annonce.' : 'Les visiteurs voient le décompte après avoir voté.';
+			}
+			?></span></p>
 	</div>
 
 	<?php if ( '' === $adresse ) : ?>
 		<div class="notice notice-warning inline"><p>La page du vote n’existe pas encore.
 			<a href="<?php echo esc_url( bigm_vote_admin_url( 'reglages' ) ); ?>">La créer dans l’onglet Réglages</a>.</p></div>
 	<?php else : ?>
-		<p>Page du vote : <a href="<?php echo esc_url( $adresse ); ?>" target="_blank" rel="noopener"><?php echo esc_html( $adresse ); ?></a></p>
+		<p>Page du vote : <a href="<?php echo esc_url( $adresse ); ?>" target="_blank" rel="noopener"><?php echo esc_html( $adresse ); ?></a>
+			<?php if ( ! $s['commence'] ) : ?>
+				· <a href="<?php echo esc_url( add_query_arg( 'apercu', '1', $adresse ) ); ?>" target="_blank" rel="noopener">Voir la page telle qu’elle sera à l’ouverture</a> (vous seul la voyez)
+			<?php endif; ?>
+		</p>
 	<?php endif; ?>
 
 	<h2>Votes par box <span class="bva-direct" data-bva-direct>mis à jour toutes les 20 secondes</span></h2>
@@ -337,6 +350,9 @@ function bigm_vote_admin_reglages(): void {
 
 		<h2>Le vote</h2>
 		<table class="form-table" role="presentation">
+			<tr><th scope="row"><label for="bva-debut">Ouverture de la page</label></th>
+				<td><input type="datetime-local" id="bva-debut" name="bv[debut]" value="<?php echo esc_attr( (string) $r['debut'] ); ?>">
+					<p class="description">Heure du site (<?php echo esc_html( wp_timezone_string() ); ?>). Avant cette heure, la page ne montre que le flyer et un compte à rebours ; à l’heure dite, elle s’ouvre seule sur le trajet et le vote. Champ vide : page ouverte tout de suite.</p></td></tr>
 			<tr><th scope="row"><label for="bva-fin">Fin des votes et annonce</label></th>
 				<td><input type="datetime-local" id="bva-fin" name="bv[fin]" value="<?php echo esc_attr( (string) $r['fin'] ); ?>">
 					<p class="description">Heure du site (<?php echo esc_html( wp_timezone_string() ); ?>). À cette heure, les votes se ferment et la page annonce la box gagnante. Champ vide : votes ouverts sans date de fin.</p></td></tr>
@@ -352,6 +368,22 @@ function bigm_vote_admin_reglages(): void {
 			<tr><th scope="row"><label for="bva-limite">Votes par connexion et par jour</label></th>
 				<td><input type="number" id="bva-limite" name="bv[limite_ip]" value="<?php echo esc_attr( (string) (int) $r['limite_ip'] ); ?>" min="1" max="500" class="small-text">
 					<p class="description">Un vote par navigateur dans tous les cas. Cette limite freine le bourrage depuis une même connexion, sans bloquer un Wi-Fi partagé.</p></td></tr>
+		</table>
+
+		<h2>L’écran d’attente et le flyer</h2>
+		<table class="form-table" role="presentation">
+			<tr><th scope="row">Flyer de la campagne</th>
+				<td><?php echo bigm_vote_admin_media( 'bv[flyer]', (int) $r['flyer'], BIGM_VOTE_URL . 'assets/img/flyer-960.webp', 'le flyer' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+					<p class="description">Format large (2:1, 1 800 px ou plus). Le flyer livré avec l’extension sert tant qu’aucun n’est choisi. Celui de la médiathèque sert aussi d’image de partage du lien.</p>
+					<p><label for="bva-flyer-alt">Ce que montre le flyer (pour les lecteurs d’écran)</label><br>
+					<input type="text" id="bva-flyer-alt" name="bv[flyer_alt]" value="<?php echo esc_attr( (string) $r['flyer_alt'] ); ?>" class="large-text"></p>
+					<input type="hidden" name="bv[flyer_vote]" value="0">
+					<p><label><input type="checkbox" name="bv[flyer_vote]" value="1" <?php checked( '1', $r['flyer_vote'] ); ?>> Montrer aussi le flyer au-dessus du titre du vote, à la place du logo de la campagne</label></p></td></tr>
+			<tr><th scope="row"><label for="bva-attente-titre">Titre de l’écran d’attente</label></th>
+				<td><input type="text" id="bva-attente-titre" name="bv[attente_titre]" value="<?php echo esc_attr( (string) $r['attente_titre'] ); ?>" class="large-text"></td></tr>
+			<tr><th scope="row"><label for="bva-attente-texte">Texte de l’écran d’attente</label></th>
+				<td><textarea id="bva-attente-texte" name="bv[attente_texte]" rows="2" class="large-text"><?php echo esc_textarea( (string) $r['attente_texte'] ); ?></textarea>
+					<p class="description">Sous le compte à rebours. La date de l’ouverture s’affiche toute seule.</p></td></tr>
 		</table>
 
 		<h2>La page</h2>

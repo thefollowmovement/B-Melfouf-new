@@ -127,6 +127,68 @@ function bigm_vote_logos( array $r, string $classe = '' ): string {
 }
 
 /**
+ * Aperçu réservé aux administrateurs (« ?apercu=1 ») : la page telle qu'elle sera à l'ouverture.
+ */
+function bigm_vote_apercu(): bool {
+	return isset( $_GET['apercu'] ) && current_user_can( 'manage_options' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- lecture seule.
+}
+
+/**
+ * Le flyer de la campagne.
+ *
+ * @param bool $premier Première image de la page : chargée tout de suite, en priorité.
+ */
+function bigm_vote_flyer_html( bool $premier = false ): string {
+	$f = bigm_vote_flyer();
+	return '<figure class="bv-flyer"><img src="' . esc_url( $f['url'] ) . '"' . ( '' !== $f['srcset'] ? ' srcset="' . esc_attr( $f['srcset'] ) . '" sizes="(min-width: 1120px) 1040px, 94vw"' : '' )
+		. ' alt="' . esc_attr( $f['alt'] ) . '" width="' . (int) $f['largeur'] . '" height="' . (int) $f['hauteur'] . '" decoding="async"' . ( $premier ? ' fetchpriority="high"' : ' loading="lazy"' ) . '></figure>';
+}
+
+/**
+ * Liens du bas de page : « Suivez l'aventure » et mentions.
+ *
+ * @param array<string, mixed> $r Réglages.
+ */
+function bigm_vote_pied( array $r ): string {
+	$mentions = array_filter( array_map( 'trim', explode( "\n", (string) $r['mentions'] ) ) );
+	return ( '' !== (string) $r['suivre_url'] ? '<p class="bv-suivre"><a href="' . esc_url( (string) $r['suivre_url'] ) . '" target="_blank" rel="noopener">' . bigm_vote_icone( 'snapchat' ) . '<span>' . esc_html( (string) $r['suivre_texte'] ) . ' <span class="sr-only bv-sr">(nouvel onglet)</span></span></a></p>' : '' )
+		. ( $mentions ? '<p class="bv-mentions">' . implode( '<br>', array_map( 'esc_html', $mentions ) ) . '</p>' : '' );
+}
+
+/**
+ * Écran d'attente : avant l'ouverture, la page ne montre que le flyer et un compte à rebours. Ni
+ * le trajet ni les box ne sont dans le HTML. À l'heure dite, le script recharge la page.
+ */
+function bigm_vote_attente(): string {
+	$r     = bigm_vote_reglages();
+	$debut = bigm_vote_debut_ts();
+	$quand = bigm_vote_date_texte( $debut );
+
+	wp_enqueue_style( 'bigm-vote' );
+	wp_enqueue_script( 'bigm-vote' );
+
+	$case = static fn( string $cle, string $nom ): string => '<span class="bv-rebours__case"><b data-bv-rebours-' . $cle . '>--</b><span>' . $nom . '</span></span>';
+	$sur  = 'La Box du peuple' . ( '' !== (string) $r['partenaire'] ? ' · Big M × ' . $r['partenaire'] : '' );
+
+	return '<div class="bv bv--attente" data-bv data-bv-attente data-api="' . esc_url( rest_url( 'bigm/v1/vote' ) ) . '" data-debut="' . esc_attr( (string) $debut ) . '">'
+		. '<section class="bv-attente">'
+		. '<div class="bv-neige bv-neige--attente" aria-hidden="true">' . str_repeat( '<i></i>', 26 ) . '</div>'
+		. bigm_vote_flyer_html( true )
+		. '<p class="bv-attente__sur">' . esc_html( $sur ) . '</p>'
+		. '<h1 class="bv-attente__titre">' . esc_html( (string) $r['attente_titre'] ) . '</h1>'
+		. '<div class="bv-rebours" data-bv-rebours>'
+		. '<p class="bv-rebours__sur" data-bv-rebours-sur>Ouverture dans</p>'
+		. '<div class="bv-rebours__cases" role="timer" aria-label="Temps restant avant l’ouverture">' . $case( 'j', 'jours' ) . $case( 'h', 'heures' ) . $case( 'm', 'minutes' ) . $case( 's', 'secondes' ) . '</div>'
+		. '<div class="bv-rebours__route" aria-hidden="true"><div class="bv-rebours__van"><i></i><i></i><i></i>' . bigm_vote_van() . '</div></div>'
+		. '</div>'
+		. '<p class="bv-attente__date">Rendez-vous <strong>' . esc_html( $quand ) . '</strong></p>'
+		. ( '' !== (string) $r['attente_texte'] ? '<p class="bv-attente__texte">' . esc_html( (string) $r['attente_texte'] ) . '</p>' : '' )
+		. '<noscript><p class="bv-message">La page ouvre ' . esc_html( $quand ) . '.</p></noscript>'
+		. bigm_vote_pied( $r )
+		. '</section></div>';
+}
+
+/**
  * Page complète : trajet animé puis vote.
  */
 function bigm_vote_rendu(): string {
@@ -134,6 +196,11 @@ function bigm_vote_rendu(): string {
 	$boxes  = bigm_vote_boxes();
 	$fin    = bigm_vote_fin_ts();
 	$quand  = bigm_vote_fin_texte();
+	$apercu = bigm_vote_apercu();
+
+	if ( ! $apercu && ! bigm_vote_commence() ) {
+		return bigm_vote_attente();
+	}
 
 	wp_enqueue_style( 'bigm-vote' );
 	if ( '1' === $r['animation'] ) {
@@ -142,7 +209,10 @@ function bigm_vote_rendu(): string {
 	}
 	wp_enqueue_script( 'bigm-vote' );
 
-	$html = '<div class="bv" data-bv data-api="' . esc_url( rest_url( 'bigm/v1/vote' ) ) . '" data-fin="' . esc_attr( (string) $fin ) . '" data-quand="' . esc_attr( $quand ) . '" data-titre="' . esc_attr( (string) $r['titre'] ) . '">';
+	$html = '<div class="bv" data-bv data-api="' . esc_url( rest_url( 'bigm/v1/vote' ) ) . '" data-fin="' . esc_attr( (string) $fin ) . '" data-quand="' . esc_attr( $quand ) . '" data-quand-debut="' . esc_attr( bigm_vote_date_texte( bigm_vote_debut_ts() ) ) . '" data-titre="' . esc_attr( (string) $r['titre'] ) . '">';
+	if ( $apercu && ! bigm_vote_commence() ) {
+		$html .= '<p class="bv-apercu">Aperçu réservé aux administrateurs : les visiteurs voient l’écran d’attente jusqu’à ' . esc_html( bigm_vote_date_texte( bigm_vote_debut_ts() ) ) . '.</p>';
+	}
 
 	if ( '1' === $r['animation'] ) {
 		$html .= '<section class="bv-trajet" id="trajet" data-bv-trajet aria-label="Le trajet : de Paris à Tignes, avec un arrêt chez Big M Chambéry">'
@@ -152,7 +222,8 @@ function bigm_vote_rendu(): string {
 
 	$html .= '<section class="bv-vote" id="vote" data-bv-vote>'
 		. '<header class="bv-vote__entete">'
-		. bigm_vote_logos( $r )
+		// Le flyer porte déjà les logos des deux marques.
+		. ( '1' === $r['flyer_vote'] ? bigm_vote_flyer_html( '1' !== $r['animation'] ) : bigm_vote_logos( $r ) )
 		. '<h1 class="bv-vote__titre">' . esc_html( (string) $r['titre'] ) . '</h1>'
 		. ( '' !== (string) $r['accroche'] ? '<p class="bv-vote__accroche">' . esc_html( (string) $r['accroche'] ) . '</p>' : '' )
 		. '<p class="bv-vote__parcours" aria-label="Le trajet"><span>Paris</span><span>Big M Chambéry</span><span>Tignes</span></p>'
@@ -180,13 +251,11 @@ function bigm_vote_rendu(): string {
 			. '</div></li>';
 	}
 
-	$mentions = array_filter( array_map( 'trim', explode( "\n", (string) $r['mentions'] ) ) );
-	$html    .= '</ul>'
+	$html .= '</ul>'
 		. '<p class="bv-total" data-bv-total hidden></p>'
 		. '<p class="bv-partage" data-bv-partage hidden><button type="button" class="btn btn--outline bv-btn bv-btn--contour">Faire voter mes amis</button></p>'
 		. '<noscript><p class="bv-message">Activez JavaScript dans votre navigateur pour voter.</p></noscript>'
-		. ( '' !== (string) $r['suivre_url'] ? '<p class="bv-suivre"><a href="' . esc_url( (string) $r['suivre_url'] ) . '" target="_blank" rel="noopener">' . bigm_vote_icone( 'snapchat' ) . '<span>' . esc_html( (string) $r['suivre_texte'] ) . ' <span class="sr-only bv-sr">(nouvel onglet)</span></span></a></p>' : '' )
-		. ( $mentions ? '<p class="bv-mentions">' . implode( '<br>', array_map( 'esc_html', $mentions ) ) . '</p>' : '' )
+		. bigm_vote_pied( $r )
 		. '</section></div>';
 
 	return $html;
@@ -226,6 +295,20 @@ add_action(
 );
 
 /*
+ * Avant l'ouverture, la page en cache est l'écran d'attente : sa durée de cache s'arrête à l'heure
+ * de l'ouverture, pour que la première visite d'après montre le trajet et le vote.
+ */
+add_action(
+	'template_redirect',
+	static function (): void {
+		if ( is_user_logged_in() || ! bigm_vote_est_la_page() || bigm_vote_commence() ) {
+			return;
+		}
+		do_action( 'litespeed_control_set_ttl', max( 10, bigm_vote_debut_ts() - time() ), 'Big M : ouverture du vote des Box' );
+	}
+);
+
+/*
  * La page choisie dans les réglages s'affiche en pleine largeur, sans titre ni colonne de thème,
  * quel que soit son contenu.
  */
@@ -247,6 +330,16 @@ add_filter(
 		}
 		if ( function_exists( 'bigm_seo_extrait' ) ) {
 			$page['description'] = bigm_seo_extrait( (string) $r['titre'] . ' : ' . (string) $r['accroche'] );
+		}
+		if ( empty( $page['image'] ) && ! empty( $r['flyer'] ) ) {
+			$page['image'] = (int) $r['flyer'];
+		}
+		if ( ! bigm_vote_commence() ) {
+			// Avant l'ouverture, rien des box ne sort de la page, description comprise.
+			if ( function_exists( 'bigm_seo_extrait' ) ) {
+				$page['description'] = bigm_seo_extrait( (string) $r['attente_titre'] . ' : ' . (string) $r['attente_texte'] . ' Rendez-vous ' . bigm_vote_date_texte( bigm_vote_debut_ts() ) . '.' );
+			}
+			return $page;
 		}
 		if ( empty( $page['image'] ) ) {
 			foreach ( $r['boxes'] as $b ) {

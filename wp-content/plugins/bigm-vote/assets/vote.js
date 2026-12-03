@@ -24,6 +24,70 @@
   function lisse(u) { u = borne(u, 0, 1); return u * u * (3 - 2 * u); }
   function entre(a, b, u) { return a + (b - a) * u; }
 
+  /* ----------------------------------------------------------------- attente */
+
+  // Avant l'ouverture, la page n'est qu'un flyer et un compte à rebours. À zéro, elle se recharge
+  // pour laisser la place au trajet et au vote.
+  if (racine.hasAttribute('data-bv-attente')) {
+    var apiAttente = racine.getAttribute('data-api') || '';
+    var debut = +racine.getAttribute('data-debut') || 0;
+    var titreRebours = racine.querySelector('[data-bv-rebours-sur]');
+    var cases = {};
+    ['j', 'h', 'm', 's'].forEach(function (cle) { cases[cle] = racine.querySelector('[data-bv-rebours-' + cle + ']'); });
+    var avance = 0, parti = false;
+    var deux = function (n) { return (n < 10 ? '0' : '') + n; };
+
+    var ouvrir = function () {
+      if (parti) { return; }
+      parti = true;
+      racine.classList.add('is-parti');
+      if (titreRebours) { titreRebours.textContent = 'C’est parti !'; }
+      // Une adresse jamais demandée : aucun cache ne peut rendre l'écran d'attente à sa place.
+      var essais = +lire('bigm_vote_ouverture') || 0;
+      ecrire('bigm_vote_ouverture', String(essais + 1));
+      window.setTimeout(function () {
+        var adresse = window.location.pathname + '?ouvert=' + Date.now();
+        window.location.replace(adresse);
+      }, essais < 3 ? 900 : 20000);
+    };
+    var tic = function () {
+      var s = Math.ceil(debut - (Date.now() / 1000 + avance));
+      if (s <= 0) { s = 0; }
+      if (cases.j) { cases.j.textContent = deux(Math.floor(s / 86400)); }
+      if (cases.h) { cases.h.textContent = deux(Math.floor(s % 86400 / 3600)); }
+      if (cases.m) { cases.m.textContent = deux(Math.floor(s % 3600 / 60)); }
+      if (cases.s) { cases.s.textContent = deux(s % 60); }
+      racine.classList.toggle('is-bientot', s > 0 && s <= 60);
+      if (s === 0 && debut) { verifier(); }
+    };
+    // L'heure du serveur fait foi (l'horloge du téléphone peut être fausse) : c'est lui qui ouvre.
+    var enCours = false;
+    var verifier = function () {
+      if (enCours || parti || !apiAttente) { return; }
+      enCours = true;
+      window.fetch(apiAttente + (apiAttente.indexOf('?') < 0 ? '?' : '&') + '_=' + Date.now(), { credentials: 'omit', cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (e) {
+          enCours = false;
+          avance = e.maintenant - Date.now() / 1000;
+          if (e.debut) { debut = e.debut; }
+          if (e.commence) { ouvrir(); } else { tic(); }
+        })
+        .catch(function () { enCours = false; });
+    };
+    tic();
+    window.setInterval(tic, 1000);
+    window.setInterval(verifier, 60000);
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { verifier(); } });
+    verifier();
+    return;
+  }
+  // Page ouverte : l'adresse de rechargement de l'écran d'attente redevient l'adresse normale.
+  if (/[?&]ouvert=/.test(window.location.search) && window.history.replaceState) {
+    ecrire('bigm_vote_ouverture', '');
+    window.history.replaceState(null, '', window.location.pathname + window.location.hash);
+  }
+
   /* ------------------------------------------------------------------ trajet */
 
   var trajet = racine.querySelector('[data-bv-trajet]');
@@ -103,6 +167,7 @@
 
   var api = racine.getAttribute('data-api') || '';
   var quand = racine.getAttribute('data-quand') || '';
+  var quandDebut = racine.getAttribute('data-quand-debut') || '';
   var message = racine.querySelector('[data-bv-message]');
   var total = racine.querySelector('[data-bv-total]');
   var partage = racine.querySelector('[data-bv-partage]');
@@ -168,7 +233,7 @@
       var gagne = e.termine && e.gagnants.indexOf(id) >= 0;
       b.el.classList.toggle('is-choix', choix === id);
       b.el.classList.toggle('is-gagnant', gagne);
-      b.action.hidden = aVote || e.termine;
+      b.action.hidden = aVote || e.termine || e.commence === false;
       b.resultat.hidden = !montrer;
       if (montrer && e.boxes[id]) {
         b.barre.style.width = e.boxes[id].pct + '%';
@@ -202,7 +267,10 @@
       }
     }
     if (compte && e.termine) { compte.hidden = true; }
-    if (e.termine) {
+    if (e.commence === false) {
+      // Aperçu d'un administrateur avant l'ouverture.
+      dire('Les votes ouvrent ' + quandDebut + '.');
+    } else if (e.termine) {
       dire('');
     } else if (aVote) {
       dire(montrer ? 'Merci, votre vote est enregistré.' : 'Merci, votre vote est enregistré. Résultat ' + quand + '.');

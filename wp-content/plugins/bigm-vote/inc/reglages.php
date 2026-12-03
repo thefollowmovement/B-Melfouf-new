@@ -20,8 +20,16 @@ function bigm_vote_defauts(): array {
 		'accroche'     => '3 influenceurs, 1 van et 4 box : ils ont quitté Paris pour Tignes, avec un arrêt chez Big M Chambéry. À vous de choisir la box qui gagne.',
 		'partenaire'   => 'Fuze Tea',
 		'logo'         => 0,
-		// Heure de Paris (fuseau du site) : fin des votes et annonce de la box gagnante.
-		'fin'          => '2026-12-04T12:00',
+		// Heure de Paris (fuseau du site). Avant « debut », la page ne montre qu'un écran d'attente
+		// (flyer et compte à rebours) ; à « fin », les votes se ferment et la box gagnante est annoncée.
+		'debut'        => '2026-12-04T12:00',
+		'fin'          => '2026-12-07T12:00',
+		'attente_titre' => 'Snow Trip : départ imminent',
+		'attente_texte' => '3 influenceurs, 1 van, 4 box : le trajet jusqu’à Tignes et le vote de la Box du peuple ouvrent ici.',
+		// Flyer de la campagne (format 2:1) : image de la médiathèque, sinon celui livré avec l'extension.
+		'flyer'        => 0,
+		'flyer_alt'    => 'Snow Trip, 3 jours au sommet : Moulay, 13’Family et Adil à Tignes, avec Big M et Fuze Tea.',
+		'flyer_vote'   => '1',
 		// direct : pourcentages visibles après avoir voté ; fin : seulement à l'annonce.
 		'resultats'    => 'direct',
 		'animation'    => '1',
@@ -120,18 +128,23 @@ function bigm_vote_date_propre( $valeur ): string {
  */
 function bigm_vote_nettoyer( array $in, array $actuels ): array {
 	$r = $actuels;
-	foreach ( array( 'titre', 'partenaire', 'suivre_texte' ) as $cle ) {
+	foreach ( array( 'titre', 'partenaire', 'suivre_texte', 'attente_titre', 'flyer_alt' ) as $cle ) {
 		if ( isset( $in[ $cle ] ) ) {
 			$r[ $cle ] = sanitize_text_field( (string) $in[ $cle ] );
 		}
 	}
-	foreach ( array( 'accroche', 'mentions' ) as $cle ) {
+	foreach ( array( 'accroche', 'mentions', 'attente_texte' ) as $cle ) {
 		if ( isset( $in[ $cle ] ) ) {
 			$r[ $cle ] = sanitize_textarea_field( (string) $in[ $cle ] );
 		}
 	}
-	if ( isset( $in['fin'] ) ) {
-		$r['fin'] = bigm_vote_date_propre( $in['fin'] );
+	foreach ( array( 'debut', 'fin' ) as $cle ) {
+		if ( isset( $in[ $cle ] ) ) {
+			$r[ $cle ] = bigm_vote_date_propre( $in[ $cle ] );
+		}
+	}
+	if ( isset( $in['flyer_vote'] ) ) {
+		$r['flyer_vote'] = in_array( $in['flyer_vote'], array( '1', 1, true, 'true', 'on' ), true ) ? '1' : '0';
 	}
 	if ( isset( $in['resultats'] ) ) {
 		$r['resultats'] = 'fin' === $in['resultats'] ? 'fin' : 'direct';
@@ -142,7 +155,7 @@ function bigm_vote_nettoyer( array $in, array $actuels ): array {
 	if ( isset( $in['limite_ip'] ) ) {
 		$r['limite_ip'] = max( 1, min( 500, (int) $in['limite_ip'] ) );
 	}
-	foreach ( array( 'page', 'logo' ) as $cle ) {
+	foreach ( array( 'page', 'logo', 'flyer' ) as $cle ) {
 		if ( isset( $in[ $cle ] ) ) {
 			$r[ $cle ] = absint( $in[ $cle ] );
 		}
@@ -243,6 +256,9 @@ function bigm_vote_enregistrer_reglages( array $in ): array {
 	delete_transient( 'bigm_vote_comptes' );
 	// La page du vote est en cache : elle porte les box, les influenceurs et la date.
 	do_action( 'litespeed_purge_all', 'Big M : vote des Box' );
+	if ( function_exists( 'bigm_vote_planifier_ouverture' ) ) {
+		bigm_vote_planifier_ouverture();
+	}
 	return $r;
 }
 
@@ -303,27 +319,77 @@ function bigm_vote_boxes(): array {
 }
 
 /**
+ * Horodatage UTC d'une date des réglages (« debut » ou « fin »), 0 si elle est vide.
+ *
+ * @param string $cle Clé du réglage.
+ */
+function bigm_vote_date_ts( string $cle ): int {
+	$valeur = bigm_vote_date_propre( bigm_vote_reglages()[ $cle ] ?? '' );
+	if ( '' === $valeur ) {
+		return 0;
+	}
+	$date = date_create_immutable( $valeur . ':00', wp_timezone() );
+	return $date ? $date->getTimestamp() : 0;
+}
+
+/**
+ * Une date en toutes lettres (« vendredi 4 décembre à 12 h »), ou chaîne vide.
+ *
+ * @param int $ts Horodatage UTC.
+ */
+function bigm_vote_date_texte( int $ts ): string {
+	if ( ! $ts ) {
+		return '';
+	}
+	$minutes = wp_date( 'i', $ts );
+	return wp_date( 'l j F', $ts ) . ' à ' . (int) wp_date( 'G', $ts ) . ' h' . ( '00' === $minutes ? '' : ' ' . $minutes );
+}
+
+/**
+ * Ouverture de la page (trajet et vote) : horodatage UTC, 0 = déjà ouverte.
+ */
+function bigm_vote_debut_ts(): int {
+	return bigm_vote_date_ts( 'debut' );
+}
+
+/**
+ * La page est-elle ouverte ? Avant, elle ne montre que l'écran d'attente et aucun vote n'est pris.
+ *
+ * @param int|null $maintenant Horodatage UTC (essais).
+ */
+function bigm_vote_commence( ?int $maintenant = null ): bool {
+	$debut = bigm_vote_debut_ts();
+	return ! $debut || ( $maintenant ?? time() ) >= $debut;
+}
+
+/**
+ * Flyer de la campagne : adresse, variantes et dimensions.
+ *
+ * @return array{url: string, srcset: string, largeur: int, hauteur: int, alt: string}
+ */
+function bigm_vote_flyer(): array {
+	$r   = bigm_vote_reglages();
+	$id  = (int) $r['flyer'];
+	$img = $id ? wp_get_attachment_image_src( $id, 'full' ) : false;
+	if ( $img ) {
+		return array( 'url' => (string) $img[0], 'srcset' => (string) wp_get_attachment_image_srcset( $id, 'full' ), 'largeur' => (int) $img[1], 'hauteur' => (int) $img[2], 'alt' => (string) $r['flyer_alt'] );
+	}
+	$base = BIGM_VOTE_URL . 'assets/img/';
+	return array( 'url' => $base . 'flyer.webp', 'srcset' => $base . 'flyer-960.webp 960w, ' . $base . 'flyer.webp 1774w', 'largeur' => 1774, 'hauteur' => 887, 'alt' => (string) $r['flyer_alt'] );
+}
+
+/**
  * Fin des votes et annonce du résultat : horodatage UTC (0 = pas de date, votes ouverts).
  */
 function bigm_vote_fin_ts(): int {
-	$fin = bigm_vote_date_propre( bigm_vote_reglages()['fin'] );
-	if ( '' === $fin ) {
-		return 0;
-	}
-	$date = date_create_immutable( $fin . ':00', wp_timezone() );
-	return $date ? $date->getTimestamp() : 0;
+	return bigm_vote_date_ts( 'fin' );
 }
 
 /**
  * Date de fin en toutes lettres (« vendredi 4 décembre à 12 h »).
  */
 function bigm_vote_fin_texte(): string {
-	$ts = bigm_vote_fin_ts();
-	if ( ! $ts ) {
-		return '';
-	}
-	$minutes = wp_date( 'i', $ts );
-	return wp_date( 'l j F', $ts ) . ' à ' . (int) wp_date( 'G', $ts ) . ' h' . ( '00' === $minutes ? '' : ' ' . $minutes );
+	return bigm_vote_date_texte( bigm_vote_fin_ts() );
 }
 
 /**
