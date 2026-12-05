@@ -9,7 +9,8 @@ Page « La Box du peuple » de la campagne Fuze Tea × Big M (décembre 2026) : 
    - **Au toucher** (ou au clic) : le van klaxonne (« Pouet ! », avec un son), la vache meugle, la marmotte siffle, un skieur saute.
 2. **Le vote.** Une carte par box : visuel, nom, contenu, et l'influenceur qui la défend (photo ronde ou initiales, nom, icônes TikTok, Instagram, Snapchat vers ses comptes). « Voter pour cette box », puis « Confirmer mon vote ». Un vote par navigateur.
 3. **Visites suivantes.** Le trajet ne s'affiche plus : la page s'ouvre sur le vote, avec le décompte (pourcentages et nombre de votes) et le rappel de son vote. Un lien « Revoir le trajet » le relance.
-4. **À la date de fin** (par défaut vendredi 4 décembre 2026 à 12 h, heure de Paris) : les votes se ferment et la page annonce la box gagnante (« La Box du peuple, c'est la … »), ou l'égalité.
+4. **À la date de fin** (par défaut lundi 7 décembre 2026 à 12 h, heure de Paris) : les votes se ferment et la page annonce la box gagnante (« La Box du peuple, c'est la … »), ou l'égalité.
+5. **Sur la page d'accueil, pendant le vote** (de l'ouverture à la fin) : une popup montre l'affiche de la campagne ; un clic dessus mène à la page du vote. Elle s'ouvre un peu après le chargement, une fois le bandeau des cookies fermé, au plus une fois par jour, et jamais pour un visiteur qui a déjà voté depuis ce navigateur. Croix, touche Échap ou clic à côté : elle se ferme.
 
 Avec « animations réduites » réglé sur l'appareil, le trajet n'est jamais montré.
 
@@ -19,7 +20,7 @@ Avec « animations réduites » réglé sur l'appareil, le trajet n'est jamais m
 |---|---|
 | Suivi des votes | Total, connexions différentes, votes par box (mis à jour toutes les 20 s), par heure sur 48 h, par jour, connexions de 5 votes ou plus, export CSV, remise à zéro (après les essais) |
 | Box et influenceurs | Influenceurs : photo, nom, TikTok, Instagram, Snapchat (adresse du profil ou `@identifiant`). Box : visuel, nom, contenu, influenceur. Flèches pour l'ordre, « Retirer », lignes à ajouter |
-| Réglages | Date d'ouverture de la page, flyer de la campagne (et case pour le montrer au-dessus du titre du vote), titre et texte de l'écran d'attente, date de fin et d'annonce, résultats visibles après le vote ou cachés jusqu'à l'annonce, trajet animé, votes par connexion et par jour, page du vote, titre, accroche, marque partenaire, logo de la campagne, lien « Suivez l'aventure », fiche du restaurant de l'arrêt, mentions |
+| Réglages | Date d'ouverture de la page, flyer de la campagne (et case pour le montrer au-dessus du titre du vote), titre et texte de l'écran d'attente, date de fin et d'annonce, résultats visibles après le vote ou cachés jusqu'à l'annonce, trajet animé, votes par connexion et par jour, page du vote, titre, accroche, marque partenaire, logo de la campagne, lien « Suivez l'aventure », fiche du restaurant de l'arrêt, mentions, popup de la page d'accueil (case, affiche, texte pour les lecteurs d'écran, jours avant de la remontrer) |
 
 - Un nouvel influenceur peut être choisi pour une box dans le même enregistrement.
 - Retirer un influenceur laisse ses box sans influenceur (pas de pastille). Retirer une box retire ses votes du décompte ; son identifiant n'est jamais redonné à une autre.
@@ -27,6 +28,7 @@ Avec « animations réduites » réglé sur l'appareil, le trajet n'est jamais m
 - Le flyer livré (`assets/img/flyer.webp`, format 2:1) sert tant qu'aucun n'est choisi. Choisi dans la médiathèque, il devient aussi l'image de partage du lien.
 - Avant l'ouverture, l'onglet Suivi donne un lien « Voir la page telle qu'elle sera à l'ouverture » (`?apercu=1`, administrateurs connectés seulement ; les votes y restent fermés).
 - Le logo de la campagne livré (`assets/img/logo-campagne.webp`, « Big M × Fuze Tea ») sert tant qu'aucun n'est choisi ; sans marque partenaire, la page montre le logo de Big M seul.
+- L'affiche de la popup livrée (`assets/img/popup.webp`, carrée, « Vote pour ta box préférée ! ») sert tant qu'aucune n'est choisie.
 
 ## Mise en place
 
@@ -49,8 +51,9 @@ Avec « animations réduites » réglé sur l'appareil, le trajet n'est jamais m
   - Sur la page, `vote.js` fait avancer la ligne de temps avec le défilement (`aller(t)`, rattrapage en douceur) ; la scène est reconstruite quand l'écran change de taille et quand les polices sont chargées. Vu une fois (`localStorage` `bigm_vote_vu`, posé en fin de trajet ou par « Passer »), le trajet est masqué dès le premier affichage par un script en ligne dans l'en-tête de la page.
   - GSAP 3.15 (licence standard, gratuite) est servi par le site (`assets/gsap.min.js`), chargé seulement quand le trajet est activé.
 - **En vidéo** : la même scène se rend avec HyperFrames, image par image. `python3 ops/vote/film.py <adresse de la page> <dossier>` écrit le projet (scène seule sur 1080 × 1920, images copiées, liens retirés), puis `npx hyperframes check` et `npx hyperframes render` dans ce dossier. En vidéo (classe `bv--film`), pas de transition ni d'animation sans fin.
-- **Données personnelles** : aucun cookie. Dans le navigateur (`localStorage`) : identifiant du vote, box choisie, trajet déjà vu. Sur le serveur : la box, l'heure et deux empreintes (identifiant, adresse IP), sans nom ni e-mail.
+- **Données personnelles** : aucun cookie. Dans le navigateur (`localStorage`) : identifiant du vote, box choisie, trajet déjà vu, heure où la popup a été vue. Sur le serveur : la box, l'heure et deux empreintes (identifiant, adresse IP), sans nom ni e-mail.
 - **Boutons flottants** : celui des promos (StoreLocatore) et celui du jeu concours ne s'affichent pas sur la page du vote.
+- **Popup de la page d'accueil** (`inc/popup.php`, `assets/popup.js`, `assets/popup.css`, depuis 1.3.0) : imprimée en bas de l'accueil (`wp_footer`, `bigm_vote_popup_pied()`) quand la case `popup` est cochée, la page du vote publiée et le vote pas terminé (`bigm_vote_popup_active()` ; jamais dans l'éditeur d'Elementor). Le balisage est dans un `<template data-bvp>` avec les dates (`data-debut`, `data-fin`) et le délai (`data-jours`) : l'accueil est en cache, le script décide. Il n'ouvre la popup (`<dialog>` modal : focus sur « Fermer », Échap, page derrière bloquée) qu'entre les deux dates, après le bandeau des cookies, si le navigateur n'a pas voté (`localStorage` `bigm_vote_choix`) et ne l'a pas vue depuis `popup_jours` jours (`bigm_vote_popup`, 1 par défaut ; 0 = une fois par visite, `sessionStorage`), et une fois l'affiche chargée (rien n'est téléchargé avant). Style et script chargés en fin de page, seulement sur l'accueil. Animations réduites : ni glissement ni fondu.
 - **Carte** : `inc/carte-donnees.php` est fabriqué par `ops/vote/carte.mjs` (contours Natural Earth, domaine public ; itinéraire Paris, Auxerre, Beaune, Mâcon, Lyon, Chambéry, Albertville, Bourg-Saint-Maurice, Tignes ; la panne est à Tournus). Ne pas le modifier à la main.
 
 ## API REST
@@ -64,8 +67,9 @@ Avec « animations réduites » réglé sur l'appareil, le trajet n'est jamais m
 
 ## Tests
 
-- `wp eval-file tests/wp/test-bigm-vote.php --user=<admin>` : 77 vérifications (ouverture programmée, écran d'attente sans box ni trajet, aperçu administrateur, réglages, identifiants jamais réutilisés, liens des réseaux, pourcentages, jeton, vote, plafond par connexion, résultats cachés, clôture, box retirée, API REST, page, scène du trajet, skieurs, logo de campagne). Les réglages et les votes du site sont remis à la fin.
+- `wp eval-file tests/wp/test-bigm-vote.php --user=<admin>` : 90 vérifications (popup de la page d'accueil, ouverture programmée, écran d'attente sans box ni trajet, aperçu administrateur, réglages, identifiants jamais réutilisés, liens des réseaux, pourcentages, jeton, vote, plafond par connexion, résultats cachés, clôture, box retirée, API REST, page, scène du trajet, skieurs, logo de campagne). Les réglages et les votes du site sont remis à la fin.
 - Navigateur (Chromium, 1440 et 390 px) : écran d'attente (compte à rebours, vote refusé avant l'heure), passage automatique au trajet à l'heure dite, aperçu réservé à l'administrateur, trajet à 24 instants de la ligne de temps (panne, vache, box, marmotte, piste), toucher du van, de la vache, de la marmotte et d'un skieur, écran tourné, « Passer », visite suivante sans trajet, « Revoir le trajet », vote et rechargement, résultats cachés, annonce de la gagnante, animations réduites, écran d'administration (ajout, ordre, retrait, réglages, export, remise à zéro, suivi en direct) ; axe-core sans violation.
+- Popup (Chromium, iPhone 13, 1440 × 900, 844 × 390 en paysage) : pas par-dessus le bandeau des cookies, affiche non chargée avant l'ouverture, centrée et entière à l'écran, focus sur « Fermer » (44 px), Échap, clic à côté, croix, page derrière bloquée puis rendue, pas remontrée le jour même, remontrée le lendemain, jamais après un vote, clic sur l'affiche vers la page du vote, animations réduites ; axe-core sans violation ; réglages enregistrés dans l'admin.
 - HyperFrames 0.9.56 : `check` sans erreur (lint, exécution, mise en page, mouvement), images relues à dix instants, rendu MP4 de 40 s.
 
 ## À retirer après la campagne

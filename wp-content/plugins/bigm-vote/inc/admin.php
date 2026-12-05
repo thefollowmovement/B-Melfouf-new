@@ -386,6 +386,22 @@ function bigm_vote_admin_reglages(): void {
 					<p class="description">Sous le compte à rebours. La date de l’ouverture s’affiche toute seule.</p></td></tr>
 		</table>
 
+		<h2>La popup de la page d’accueil</h2>
+		<table class="form-table" role="presentation">
+			<tr><th scope="row">Popup</th>
+				<td><input type="hidden" name="bv[popup]" value="0">
+					<label><input type="checkbox" name="bv[popup]" value="1" <?php checked( '1', $r['popup'] ); ?>> Montrer la popup sur la page d’accueil, de l’ouverture à la fin du vote</label>
+					<p class="description">Un clic sur l’affiche mène à la page du vote. Elle s’ouvre après le bandeau des cookies, jamais pour un visiteur qui a déjà voté depuis ce navigateur.</p></td></tr>
+			<tr><th scope="row">Affiche</th>
+				<td><?php echo bigm_vote_admin_media( 'bv[popup_image]', (int) $r['popup_image'], BIGM_VOTE_URL . 'assets/img/popup-720.webp', 'l’affiche de la popup' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+					<p class="description">Format carré (1 080 px ou plus). L’affiche livrée avec l’extension sert tant qu’aucune n’est choisie.</p>
+					<p><label for="bva-popup-alt">Ce que montre l’affiche (pour les lecteurs d’écran)</label><br>
+					<input type="text" id="bva-popup-alt" name="bv[popup_alt]" value="<?php echo esc_attr( (string) $r['popup_alt'] ); ?>" class="large-text"></p></td></tr>
+			<tr><th scope="row"><label for="bva-popup-jours">La remontrer au même visiteur</label></th>
+				<td><input type="number" id="bva-popup-jours" name="bv[popup_jours]" value="<?php echo esc_attr( (string) (int) $r['popup_jours'] ); ?>" min="0" max="30" class="small-text"> jour(s) après l’avoir vue
+					<p class="description">0 : une fois par visite.</p></td></tr>
+		</table>
+
 		<h2>La page</h2>
 		<table class="form-table" role="presentation">
 			<tr><th scope="row"><label for="bva-page">Page du vote</label></th>

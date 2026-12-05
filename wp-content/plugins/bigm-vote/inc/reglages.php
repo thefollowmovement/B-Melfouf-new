@@ -30,6 +30,12 @@ function bigm_vote_defauts(): array {
 		'flyer'        => 0,
 		'flyer_alt'    => 'Snow Trip, 3 jours au sommet : Moulay, 13’Family et Adil à Tignes, avec Big M et Fuze Tea.',
 		'flyer_vote'   => '1',
+		// Popup de la page d'accueil vers la page du vote, de l'ouverture à la fin du vote.
+		'popup'        => '1',
+		'popup_image'  => 0,
+		'popup_alt'    => 'Snow Trip, Big M × Fuze Tea : vote pour ta box préférée, Box 1 Duo Chicken, Box 2 Long Chicken, Box 3 Wrap Galette ou Box 4 Double Wrap.',
+		// Jours avant de remontrer la popup au même navigateur (0 : à chaque nouvelle visite).
+		'popup_jours'  => 1,
 		// direct : pourcentages visibles après avoir voté ; fin : seulement à l'annonce.
 		'resultats'    => 'direct',
 		'animation'    => '1',
@@ -128,7 +134,7 @@ function bigm_vote_date_propre( $valeur ): string {
  */
 function bigm_vote_nettoyer( array $in, array $actuels ): array {
 	$r = $actuels;
-	foreach ( array( 'titre', 'partenaire', 'suivre_texte', 'attente_titre', 'flyer_alt' ) as $cle ) {
+	foreach ( array( 'titre', 'partenaire', 'suivre_texte', 'attente_titre', 'flyer_alt', 'popup_alt' ) as $cle ) {
 		if ( isset( $in[ $cle ] ) ) {
 			$r[ $cle ] = sanitize_text_field( (string) $in[ $cle ] );
 		}
@@ -143,8 +149,13 @@ function bigm_vote_nettoyer( array $in, array $actuels ): array {
 			$r[ $cle ] = bigm_vote_date_propre( $in[ $cle ] );
 		}
 	}
-	if ( isset( $in['flyer_vote'] ) ) {
-		$r['flyer_vote'] = in_array( $in['flyer_vote'], array( '1', 1, true, 'true', 'on' ), true ) ? '1' : '0';
+	foreach ( array( 'flyer_vote', 'popup' ) as $cle ) {
+		if ( isset( $in[ $cle ] ) ) {
+			$r[ $cle ] = in_array( $in[ $cle ], array( '1', 1, true, 'true', 'on' ), true ) ? '1' : '0';
+		}
+	}
+	if ( isset( $in['popup_jours'] ) ) {
+		$r['popup_jours'] = max( 0, min( 30, (int) $in['popup_jours'] ) );
 	}
 	if ( isset( $in['resultats'] ) ) {
 		$r['resultats'] = 'fin' === $in['resultats'] ? 'fin' : 'direct';
@@ -155,7 +166,7 @@ function bigm_vote_nettoyer( array $in, array $actuels ): array {
 	if ( isset( $in['limite_ip'] ) ) {
 		$r['limite_ip'] = max( 1, min( 500, (int) $in['limite_ip'] ) );
 	}
-	foreach ( array( 'page', 'logo', 'flyer' ) as $cle ) {
+	foreach ( array( 'page', 'logo', 'flyer', 'popup_image' ) as $cle ) {
 		if ( isset( $in[ $cle ] ) ) {
 			$r[ $cle ] = absint( $in[ $cle ] );
 		}
@@ -376,6 +387,22 @@ function bigm_vote_flyer(): array {
 	}
 	$base = BIGM_VOTE_URL . 'assets/img/';
 	return array( 'url' => $base . 'flyer.webp', 'srcset' => $base . 'flyer-960.webp 960w, ' . $base . 'flyer.webp 1774w', 'largeur' => 1774, 'hauteur' => 887, 'alt' => (string) $r['flyer_alt'] );
+}
+
+/**
+ * Image de la popup de la page d'accueil : adresse, variantes et dimensions.
+ *
+ * @return array{url: string, srcset: string, largeur: int, hauteur: int, alt: string}
+ */
+function bigm_vote_popup_image(): array {
+	$r   = bigm_vote_reglages();
+	$id  = (int) $r['popup_image'];
+	$img = $id ? wp_get_attachment_image_src( $id, 'full' ) : false;
+	if ( $img ) {
+		return array( 'url' => (string) $img[0], 'srcset' => (string) wp_get_attachment_image_srcset( $id, 'full' ), 'largeur' => (int) $img[1], 'hauteur' => (int) $img[2], 'alt' => (string) $r['popup_alt'] );
+	}
+	$base = BIGM_VOTE_URL . 'assets/img/';
+	return array( 'url' => $base . 'popup.webp', 'srcset' => $base . 'popup-720.webp 720w, ' . $base . 'popup.webp 1120w', 'largeur' => 1120, 'hauteur' => 1120, 'alt' => (string) $r['popup_alt'] );
 }
 
 /**

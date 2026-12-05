@@ -34,7 +34,9 @@ $admin        = get_current_user_id();
 $ip_avant     = $_SERVER['REMOTE_ADDR'] ?? null;
 
 bigm_vote_vider();
-update_option( 'bigm_vote', array_merge( bigm_vote_defauts(), array( 'debut' => '', 'fin' => '2026-12-04T12:00' ) ), false );
+// Fin des votes du test : dans 30 jours (une date fixe passerait, et les votes seraient clos).
+$fin_essai = wp_date( 'Y-m-d\TH:i', time() + 30 * DAY_IN_SECONDS );
+update_option( 'bigm_vote', array_merge( bigm_vote_defauts(), array( 'debut' => '', 'fin' => $fin_essai ) ), false );
 $_SERVER['REMOTE_ADDR'] = '203.0.113.7';
 $maintenant             = time();
 $electeur               = static fn( int $n ): string => 'essai-navigateur-' . str_pad( (string) $n, 6, '0', STR_PAD_LEFT );
@@ -123,7 +125,7 @@ bigm_vote_enregistrer_reglages( array( 'resultats' => 'fin' ) );
 $etat = bigm_vote_etat( $electeur( 1 ), $maintenant );
 $ok( null === $etat['boxes'] && null === $etat['total'] && 'b3' === $etat['choix'], 'résultats cachés : aucun chiffre avant l’annonce, choix rappelé' );
 $fin = bigm_vote_fin_ts();
-$ok( '2026-12-04 12:00' === wp_date( 'Y-m-d H:i', $fin ), 'fin : vendredi 4 décembre 2026 à 12 h, heure du site' );
+$ok( $fin_essai === wp_date( 'Y-m-d\TH:i', $fin ), 'fin : date et heure lues à l’heure du site' );
 $etat = bigm_vote_etat( '', $fin );
 $ok( $etat['termine'] && array( 'b1', 'b3' ) === $etat['gagnants'] && 4 === $etat['total'] && '' === $etat['jeton'], 'à l’heure dite : votes clos, décompte et gagnants (égalité) publiés' );
 $ok( ! bigm_vote_termine( $fin - 1 ) && bigm_vote_termine( $fin ), 'clôture à la seconde' );
@@ -140,7 +142,7 @@ $ok( ! isset( $comptes['b3'] ) && 2 === array_sum( $comptes ), 'ses votes ne com
 bigm_vote_enregistrer_reglages( array( 'boxes' => array_merge( bigm_vote_reglages()['boxes'], array( array( 'nom' => 'Nouvelle box' ) ) ) ) );
 $ids = array_column( bigm_vote_reglages()['boxes'], 'id' );
 $ok( ! in_array( 'b3', $ids, true ) && 0 === bigm_vote_comptes( true )[ end( $ids ) ], 'une nouvelle box ne reprend ni son identifiant ni ses votes' );
-update_option( 'bigm_vote', array_merge( bigm_vote_defauts(), array( 'limite_ip' => 20, 'debut' => '', 'fin' => '2026-12-04T12:00' ) ), false );
+update_option( 'bigm_vote', array_merge( bigm_vote_defauts(), array( 'limite_ip' => 20, 'debut' => '', 'fin' => $fin_essai ) ), false );
 delete_transient( 'bigm_vote_comptes' );
 
 WP_CLI::log( 'API REST' );
@@ -234,6 +236,41 @@ $ok( false === wp_next_scheduled( 'bigm_vote_ouverture' ), 'date retirée : plus
 bigm_vote_enregistrer_reglages( array( 'flyer_vote' => '0' ) );
 $vote = explode( 'id="vote"', bigm_vote_rendu() )[1];
 $ok( ! str_contains( $vote, 'class="bv-flyer"' ) && str_contains( $vote, 'logo-campagne.webp' ), 'case décochée : le logo de la campagne revient au-dessus du titre' );
+
+WP_CLI::log( 'Popup de la page d’accueil' );
+update_option( 'bigm_vote', array_merge( bigm_vote_defauts(), array( 'debut' => '', 'fin' => $fin_essai ) ), false );
+$r = bigm_vote_reglages();
+$ok( '1' === $r['popup'] && 1 === $r['popup_jours'] && 0 === $r['popup_image'], 'par défaut : popup montrée, au plus une fois par jour, affiche livrée' );
+$n = bigm_vote_nettoyer( array( 'popup' => '0', 'popup_jours' => '45', 'popup_alt' => '<b>Affiche</b>', 'popup_image' => 'abc' ), $r );
+$ok( '0' === $n['popup'] && 30 === $n['popup_jours'] && 'Affiche' === $n['popup_alt'] && 0 === $n['popup_image'] && $r['titre'] === $n['titre'], 'réglages de la popup nettoyés (30 jours au plus), le reste ne change pas' );
+$ok( 0 === bigm_vote_nettoyer( array( 'popup_jours' => '-2' ), $r )['popup_jours'], 'popup : 0 jour = une fois par visite' );
+$page_essai    = (int) wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Vote (essai de la popup)' ) );
+$avant_accueil = get_option( 'show_on_front' );
+bigm_vote_enregistrer_reglages( array( 'page' => $page_essai ) );
+update_option( 'show_on_front', 'posts' );
+query_posts( array() );
+$ok( is_front_page() && bigm_vote_popup_active(), 'page d’accueil pendant le vote : popup imprimée' );
+ob_start();
+bigm_vote_popup_pied();
+$html = (string) ob_get_clean();
+$ok( str_starts_with( $html, '<template data-bvp' ) && wp_script_is( 'bigm-vote-popup', 'enqueued' ) && wp_style_is( 'bigm-vote-popup', 'enqueued' ), 'popup dans un modèle (rien de chargé avant l’ouverture), style et script en fin de page' );
+$ok( str_contains( $html, 'href="' . esc_url( get_permalink( $page_essai ) ) . '"' ) && str_contains( $html, 'assets/img/popup.webp' ) && str_contains( $html, 'popup-720.webp 720w' ), 'l’affiche livrée, en lien vers la page du vote' );
+$ok( str_contains( $html, 'data-fin="' . bigm_vote_fin_ts() . '"' ) && str_contains( $html, 'data-debut="0"' ) && str_contains( $html, 'data-jours="1"' ), 'dates du vote et délai dans le HTML (page en cache, le script décide)' );
+$ok( str_contains( $html, 'aria-labelledby="bvp-titre"' ) && str_contains( $html, 'aria-label="Fermer"' ) && str_contains( $html, 'alt="Snow Trip, Big M × Fuze Tea' ), 'popup : titre, bouton Fermer et texte de l’affiche pour les lecteurs d’écran' );
+$_GET['elementor-preview'] = '1';
+$ok( ! bigm_vote_popup_active(), 'pas dans l’éditeur d’Elementor' );
+unset( $_GET['elementor-preview'] );
+bigm_vote_enregistrer_reglages( array( 'popup' => '0' ) );
+$ok( ! bigm_vote_popup_active(), 'case décochée : pas de popup' );
+bigm_vote_enregistrer_reglages( array( 'popup' => '1', 'fin' => wp_date( 'Y-m-d\TH:i', time() - HOUR_IN_SECONDS ) ) );
+$ok( ! bigm_vote_popup_active(), 'vote terminé : plus de popup' );
+bigm_vote_enregistrer_reglages( array( 'fin' => $fin_essai ) );
+query_posts( array( 'page_id' => $page_essai ) );
+$ok( ! is_front_page() && ! bigm_vote_popup_active(), 'autres pages : pas de popup' );
+wp_reset_query();
+update_option( 'show_on_front', $avant_accueil );
+wp_delete_post( $page_essai, true );
+$ok( ! bigm_vote_popup_active(), 'page du vote supprimée : pas de popup' );
 
 // Remise en état.
 bigm_vote_vider();
