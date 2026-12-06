@@ -1,0 +1,64 @@
+/* Big M — Vote des Box : écran d'administration. */
+.bva { max-width: 1180px; }
+.bva h2 { margin-top: 28px; }
+.bva-direct { margin-left: 8px; font-size: 12px; font-weight: 400; color: #646970; }
+
+.bva-chiffres { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 14px; }
+.bva-chiffre { flex: 0 1 190px; margin: 0; padding: 16px 18px; background: #fff; border: 1px solid #dcdcde; border-radius: 10px; }
+.bva-chiffre strong { display: block; font-size: 30px; line-height: 1.1; color: #2b1406; font-variant-numeric: tabular-nums; }
+.bva-chiffre span { display: block; margin-top: 4px; color: #50575e; }
+.bva-chiffre--texte { flex: 1 1 320px; }
+.bva-chiffre--texte strong { font-size: 16px; line-height: 1.35; }
+
+.bva-table { max-width: 100%; }
+.bva-table th, .bva-table td { vertical-align: middle; }
+.bva-table--court { max-width: 420px; }
+.bva-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bva-col-barre { width: 38%; }
+.bva-barre { display: block; height: 12px; background: #f0f0f1; border-radius: 999px; overflow: hidden; }
+.bva-barre i { display: block; height: 100%; min-width: 2px; background: #c8400a; border-radius: 999px; transition: width .4s ease; }
+.bva-tete th { font-weight: 600; }
+.bva-etiquette { display: inline-block; margin-left: 6px; padding: 1px 8px; background: #ffc21a; color: #2b1406; border-radius: 999px; font-size: 11px; font-weight: 600; }
+.bva-etiquette[hidden] { display: none; }
+
+.bva-heures { display: flex; align-items: flex-end; gap: 2px; height: 110px; max-width: 760px; padding: 10px 12px; background: #fff; border: 1px solid #dcdcde; border-radius: 10px; }
+.bva-heure { flex: 1 1 0; display: flex; align-items: flex-end; height: 100%; }
+.bva-heure i { display: block; width: 100%; min-height: 2px; background: #c8400a; border-radius: 3px 3px 0 0; }
+.bva-heure--minuit { border-left: 1px solid #a7aaad; padding-left: 2px; }
+
+.bva-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; margin-top: 26px; padding-top: 18px; border-top: 1px solid #dcdcde; }
+.bva-vider { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0; }
+
+.bva-lignes td { padding: 10px; }
+.bva-lignes input[type="text"] { width: 100%; max-width: none; }
+.bva-lignes .bva-texte { margin-top: 6px; }
+.bva-lignes select { max-width: 100%; }
+.bva-lignes [data-bva-nouveau] td { background: #f6f7f7; }
+.bva-col-media { width: 150px; }
+.bva-col-votes { width: 70px; text-align: right; font-variant-numeric: tabular-nums; }
+.bva-col-fin { width: 150px; white-space: nowrap; }
+.bva-ordre { display: inline-flex; gap: 4px; margin-right: 10px; vertical-align: middle; }
+.bva-retirer { white-space: nowrap; }
+
+.bva-media { display: flex; align-items: center; gap: 10px; }
+.bva-media__apercu { flex: 0 0 56px; width: 56px; height: 56px; background: #f0f0f1; border: 1px solid #dcdcde; border-radius: 8px; overflow: hidden; }
+.bva-media--rond .bva-media__apercu { border-radius: 50%; }
+.bva-media__apercu img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.bva-media__boutons { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.bva-media__retirer { color: #b32d2e; font-size: 12px; }
+.bva-media__retirer[hidden] { display: none; }
+.form-table .bva-media { margin-top: 0; }
+/* Logo de la campagne : image large, montrée en entier. */
+.form-table .bva-media__apercu { flex-basis: 170px; width: 170px; height: 64px; background: #fff; }
+.form-table .bva-media__apercu img { object-fit: contain; }
+
+@media (max-width: 960px) {
+	.bva-lignes thead { display: none; }
+	.bva-lignes, .bva-lignes tbody, .bva-lignes tr, .bva-lignes td { display: block; width: auto; }
+	.bva-lignes tr { padding: 8px 0; border-bottom: 1px solid #dcdcde; }
+	.bva-lignes td { padding: 6px 10px; }
+	.bva-col-barre { width: 30%; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.bva-barre i { transition: none; }
+}
