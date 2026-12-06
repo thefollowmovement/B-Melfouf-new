@@ -189,8 +189,7 @@
       oui: el.querySelector('[data-bv-oui]'),
       resultat: el.querySelector('[data-bv-resultat]'),
       barre: el.querySelector('[data-bv-barre]'),
-      pct: el.querySelector('[data-bv-pct]'),
-      voix: el.querySelector('[data-bv-voix]')
+      pct: el.querySelector('[data-bv-pct]')
     };
   });
   if (!api || !Object.keys(boxes).length) { return; }
@@ -238,7 +237,6 @@
       if (montrer && e.boxes[id]) {
         b.barre.style.width = e.boxes[id].pct + '%';
         b.pct.textContent = e.boxes[id].pct + ' %';
-        b.voix.textContent = nombre(e.boxes[id].votes) + (e.boxes[id].votes > 1 ? ' votes' : ' vote');
       }
       var etiquette = gagne ? (e.gagnants.length > 1 ? 'Ex æquo' : 'La Box du peuple') : (choix === id ? 'Votre vote' : '');
       if (gagne && choix === id) { etiquette += ' · votre vote'; }

@@ -243,7 +243,7 @@ function bigm_vote_rendu(): string {
 			. '<h2 class="bv-box__nom">' . esc_html( $b['nom'] ) . '</h2>'
 			. ( '' !== $b['texte'] ? '<p class="bv-box__texte">' . esc_html( $b['texte'] ) . '</p>' : '' )
 			. bigm_vote_pastille( $b['influenceur'] )
-			. '<div class="bv-box__resultat" data-bv-resultat hidden><span class="bv-barre"><i data-bv-barre></i></span><strong data-bv-pct></strong><span data-bv-voix></span></div>'
+			. '<div class="bv-box__resultat" data-bv-resultat hidden><span class="bv-barre"><i data-bv-barre></i></span><strong data-bv-pct></strong></div>'
 			. '<div class="bv-box__action" data-bv-action>'
 			. '<button type="button" class="btn bv-btn" data-bv-voter>Voter pour cette box</button>'
 			. '<div class="bv-box__confirmer" data-bv-confirmer hidden><button type="button" class="btn bv-btn" data-bv-oui>Confirmer mon vote</button><button type="button" class="bv-lien" data-bv-non>Annuler</button></div>'
