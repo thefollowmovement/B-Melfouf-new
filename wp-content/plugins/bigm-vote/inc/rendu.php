@@ -252,7 +252,6 @@ function bigm_vote_rendu(): string {
 	}
 
 	$html .= '</ul>'
-		. '<p class="bv-total" data-bv-total hidden></p>'
 		. '<p class="bv-partage" data-bv-partage hidden><button type="button" class="btn btn--outline bv-btn bv-btn--contour">Faire voter mes amis</button></p>'
 		. '<noscript><p class="bv-message">Activez JavaScript dans votre navigateur pour voter.</p></noscript>'
 		. bigm_vote_pied( $r )

@@ -169,7 +169,6 @@
   var quand = racine.getAttribute('data-quand') || '';
   var quandDebut = racine.getAttribute('data-quand-debut') || '';
   var message = racine.querySelector('[data-bv-message]');
-  var total = racine.querySelector('[data-bv-total]');
   var partage = racine.querySelector('[data-bv-partage]');
   var gagnant = racine.querySelector('[data-bv-gagnant]');
   var gagnantTitre = racine.querySelector('[data-bv-gagnant-titre]');
@@ -214,7 +213,6 @@
     });
   }
   function dire(texte) { if (message) { message.textContent = texte; } }
-  function nombre(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
   function fermerConfirmations() {
     Object.keys(boxes).forEach(function (id) { boxes[id].confirmer.hidden = true; boxes[id].voter.hidden = false; });
   }
@@ -244,10 +242,6 @@
       b.badge.hidden = etiquette === '';
     });
 
-    if (total) {
-      total.hidden = !montrer;
-      if (montrer) { total.textContent = nombre(e.total) + (e.total > 1 ? ' votes au total' : ' vote au total'); }
-    }
     if (partage) { partage.hidden = !aVote || e.termine; }
 
     if (gagnant) {
