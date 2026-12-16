@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Big M — Offre partenaires 2027</title>
+<style>
+@font-face{font-family:Fredoka;font-weight:500;src:url(fredoka-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:Fredoka;font-weight:600;src:url(fredoka-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Figtree;font-weight:400;src:url(figtree-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Figtree;font-weight:600;src:url(figtree-latin-600-normal.woff2) format('woff2')}
+:root{--bg:#faf8f5;--tile:#f2ede7;--card:#fff;--ink:#2b1406;--muted:#6b4a3a;--orange:#fa5c19;--btn:#c8400a;--yellow:#ffc21a;--cream:#f6e4d6;--line:rgba(43,20,6,.1)}
+@page{size:1920px 1080px;margin:0}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#ddd}
+body{font-family:Figtree,sans-serif;color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.slide{width:1920px;height:1080px;position:relative;overflow:hidden;background:var(--bg);page-break-after:always;break-after:page;padding:96px 120px 90px}
+.slide:last-child{page-break-after:auto}
+h1,h2,h3{font-family:Fredoka,sans-serif;font-weight:600;margin:0;line-height:1.02;letter-spacing:-.01em}
+h2{font-size:76px;margin-bottom:22px}
+h3{font-size:34px;margin-bottom:12px}
+p{margin:0;font-size:26px;line-height:1.45}
+.kicker{font:600 20px/1 Figtree;letter-spacing:.14em;text-transform:uppercase;color:var(--btn);margin-bottom:22px;display:flex;align-items:center;gap:14px}
+.kicker b{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:44px;padding:0 12px;border-radius:999px;background:var(--btn);color:#fff;font:600 22px Fredoka;letter-spacing:0}
+.lead{font-size:30px;color:var(--muted);max-width:1300px}
+.foot{position:absolute;left:120px;right:120px;bottom:40px;display:flex;justify-content:space-between;align-items:center;font-size:17px;color:#8a7468}
+.foot img{height:44px}
+.dark{background:var(--ink);color:var(--cream)}
+.dark h1,.dark h2{color:#fff}
+.dark .foot{color:rgba(246,228,214,.55)}
+.orange{background:var(--orange);color:#fff}
+.orange h2,.orange .kicker{color:#fff}
+/* frames */
+.browser{background:#fff;border-radius:22px;box-shadow:0 30px 70px rgba(43,20,6,.18),0 0 0 1px rgba(43,20,6,.06);overflow:hidden}
+.browser:before{content:"";display:block;height:34px;background:#f2ede7 radial-gradient(circle at 24px 17px,#e0563b 6px,transparent 7px),radial-gradient(circle at 46px 17px,#f0b33a 6px,transparent 7px),radial-gradient(circle at 68px 17px,#5bb974 6px,transparent 7px);background-repeat:no-repeat}
+.browser img{display:block;width:100%}
+.phone{background:#1b0d04;border-radius:52px;padding:14px;box-shadow:0 30px 70px rgba(43,20,6,.25)}
+.phone img{display:block;width:100%;border-radius:40px}
+.shot{border-radius:18px;box-shadow:0 20px 50px rgba(43,20,6,.16);display:block;width:100%}
+/* layout helpers */
+.row{display:flex;gap:56px}
+.col{display:flex;flex-direction:column}
+.facts{display:grid;grid-template-columns:1fr;gap:16px;margin-top:34px}
+.fact{display:flex;gap:18px;align-items:flex-start;font-size:25px;line-height:1.4}
+.fact:before{content:"";flex:none;width:14px;height:14px;border-radius:50%;background:var(--orange);margin-top:12px}
+.fact strong{font-weight:600}
+.stat{background:var(--card);border-radius:28px;padding:36px 38px;box-shadow:0 1px 0 var(--line)}
+.stat .n{font:600 84px/1 Fredoka;color:var(--ink);letter-spacing:-.02em}
+.stat .l{font-size:24px;color:var(--muted);margin-top:12px;line-height:1.3}
+.pill{display:inline-flex;align-items:center;gap:12px;background:var(--card);border-radius:999px;padding:15px 26px;font-size:25px;box-shadow:0 1px 0 var(--line)}
+.pill b{font-family:Fredoka;font-weight:600;color:var(--btn)}
+.audience{display:inline-flex;align-items:baseline;gap:14px;background:var(--ink);color:#fff;border-radius:22px;padding:22px 28px;margin-top:30px}
+.audience .n{font:600 54px/1 Fredoka;color:var(--yellow)}
+.audience .l{font-size:21px;color:var(--cream);line-height:1.3;max-width:330px}
+.spec{margin-top:26px;display:grid;grid-template-columns:auto 1fr;gap:12px 22px;font-size:22px;line-height:1.35}
+.spec dt{font-weight:600;color:var(--btn)}
+.spec dd{margin:0;color:var(--ink)}
+.note{font-size:17px;color:#8a7468;line-height:1.4}
+.tag{display:inline-block;font:600 16px/1 Figtree;letter-spacing:.1em;text-transform:uppercase;padding:9px 14px;border-radius:999px}
+.tag.ok{background:#e8f6ef;color:#14663e}.tag.dev{background:#fff1d1;color:#7a5200}
+/* bars */
+.eng .stat{padding:54px 50px;min-height:270px}.eng h3{font-size:40px;margin-bottom:18px}.eng p{font-size:26px!important}
+.bars{display:grid;grid-template-columns:330px 1fr 130px;gap:14px 22px;align-items:center;font-size:22px}
+.bars .lab{color:var(--ink);text-align:right;line-height:1.2}
+.bars .track{height:30px;position:relative}
+.bars .bar{height:30px;background:var(--btn);border-radius:0 4px 4px 0}
+.bars .val{font:600 24px Fredoka;color:var(--ink)}
+.bars.big .bar,.bars.big .track{height:46px}.bars.big .val{font-size:30px}
+.bars .muted .bar{background:#e3b39b}
+</style>
+</head>
+<body>
+
+<!-- 1. COUVERTURE -->
+<section class="slide dark" style="padding:0">
+  <img src="bag.jpg" style="position:absolute;right:0;top:0;height:1080px;width:760px;object-fit:cover">
+  <div style="position:absolute;right:0;top:0;height:1080px;width:760px;background:linear-gradient(90deg,#2b1406 0%,rgba(43,20,6,0) 35%)"></div>
+  <div style="position:absolute;left:120px;top:110px;width:1040px">
+    <img src="logo.png" style="width:170px;display:block;margin-bottom:80px">
+    <div class="kicker" style="color:var(--yellow)">Offre partenaires 2027</div>
+    <h1 style="font-size:118px;color:#fff;margin-bottom:34px">Votre marque<br>sur bigm-burger.fr</h1>
+    <p style="font-size:32px;color:var(--cream);max-width:900px">Bannières, popup, jeux concours, campagnes événementielles&nbsp;: les emplacements publicitaires du site Big M, avec leur audience.</p>
+  </div>
+  <div style="position:absolute;left:120px;bottom:70px;font-size:20px;color:rgba(246,228,214,.6)">Décembre 2026 · Chiffres Google Analytics et Search Console, du 16/12/2025 au 15/12/2026</div>
+</section>
+
+<!-- 2. BIG M EN BREF -->
+<section class="slide">
+  <div class="row" style="align-items:center;height:100%">
+    <div class="col" style="flex:1">
+      <div class="kicker">Qui sommes-nous</div>
+      <h2>Big M, c'est ça<br>qu'on aime&nbsp;!</h2>
+      <p class="lead">Une enseigne de burgers 100&nbsp;% halal née à Bondy, qui grandit vite partout en France.</p>
+      <div class="facts">
+        <div class="fact"><span><strong>72 restaurants</strong> présentés sur le site, en France et à Dakar</span></div>
+        <div class="fact"><span><strong>Une carte complète</strong>&nbsp;: burgers, menus, box à partager, wraps, Tex-Mex, desserts, boissons</span></div>
+        <div class="fact"><span><strong>Un nouveau site</strong> depuis novembre 2026, pensé d'abord pour le mobile</span></div>
+        <div class="fact"><span><strong>Une communauté active</strong> sur Instagram, Snapchat, TikTok, X et Facebook</span></div>
+        <div class="fact"><span><strong>Partenariats déjà réalisés avec succès en 2026&nbsp;:</strong> Fuze Tea, Oasis</span></div>
+      </div>
+    </div>
+    <img src="facade.jpg" style="width:640px;height:800px;object-fit:cover;border-radius:32px;box-shadow:0 30px 70px rgba(43,20,6,.2)">
+  </div>
+  <div class="foot"><span>Big M · Offre partenaires 2027</span><span>2</span></div>
+</section>
+
+<!-- 3. AUDIENCE 12 MOIS -->
+<section class="slide">
+  <div class="kicker">L'audience du site · 12 derniers mois</div>
+  <h2>Une vraie audience, toute l'année</h2>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:50px">
+    <div class="stat"><div class="n">347&nbsp;545</div><div class="l">visiteurs différents</div></div>
+    <div class="stat"><div class="n">414&nbsp;871</div><div class="l">visites</div></div>
+    <div class="stat"><div class="n">746&nbsp;245</div><div class="l">pages vues</div></div>
+    <div class="stat" style="background:var(--ink)"><div class="n" style="color:var(--yellow)">8,06&nbsp;M</div><div class="l" style="color:var(--cream)">apparitions dans les résultats Google</div></div>
+    <div class="stat" style="background:var(--ink)"><div class="n" style="color:var(--yellow)">232&nbsp;222</div><div class="l" style="color:var(--cream)">clics depuis Google</div></div>
+    <div class="stat" style="background:var(--ink)"><div class="n" style="color:var(--yellow)">≈&nbsp;62&nbsp;000</div><div class="l" style="color:var(--cream)">pages vues en moyenne chaque mois</div></div>
+  </div>
+  <p class="note" style="margin-top:34px">Période du 16/12/2025 au 15/12/2026. Sources&nbsp;: Google Analytics 4 et Google Search Console. Depuis novembre 2026, Analytics ne compte que les visiteurs qui acceptent la mesure d'audience&nbsp;: l'audience réelle est supérieure.</p>
+  <div class="foot"><span>Big M · Offre partenaires 2027</span><span>3</span></div>
+</section>
+
+<!-- 4. QUI SONT NOS VISITEURS -->
+<section class="slide">
+  <div class="kicker">Qui sont nos visiteurs</div>
+  <h2>Sur mobile, en France,<br>et ils ont faim</h2>
+  <div class="row" style="margin-top:46px;gap:70px">
+    <div class="col" style="width:520px;gap:26px">
+      <div class="stat"><div class="n">93&nbsp;%</div><div class="l">des visites se font sur mobile</div></div>
+      <div class="stat"><div class="n">93&nbsp;%</div><div class="l">des visiteurs sont en France</div></div>
+      <div class="stat" style="padding:28px 38px"><div class="l" style="margin:0;font-size:22px;color:var(--ink)"><strong style="font-family:Fredoka;font-weight:600">Villes en tête&nbsp;:</strong> Paris, Lyon, Grenoble, Toulouse, Marseille, Dakar, Montpellier, Nice, Saint-Étienne, Bordeaux</div></div>
+    </div>
+    <div class="col" style="flex:1">
+      <h3>D'où viennent les visites</h3>
+      <p class="note" style="margin-bottom:34px;font-size:20px">Part des visites par source, 12 derniers mois</p>
+      <div class="bars">
+        <div class="lab">Recherche Google</div><div class="track"><div class="bar" style="width:100%"></div></div><div class="val">52,9&nbsp;%</div>
+        <div class="lab">Réseaux sociaux (campagnes)</div><div class="track"><div class="bar" style="width:68.4%"></div></div><div class="val">36,2&nbsp;%</div>
+        <div class="lab">Accès direct</div><div class="track"><div class="bar" style="width:15.9%"></div></div><div class="val">8,4&nbsp;%</div>
+        <div class="lab">Réseaux sociaux (naturel)</div><div class="track"><div class="bar" style="width:4.2%"></div></div><div class="val">2,2&nbsp;%</div>
+        <div class="lab">Autres</div><div class="track"><div class="bar" style="width:1.2%"></div></div><div class="val">0,4&nbsp;%</div>
+      </div>
+      <p style="margin-top:44px;font-size:25px;color:var(--muted);max-width:900px">Plus d'une visite sur deux vient d'une recherche Google, le plus souvent «&nbsp;big m&nbsp;», «&nbsp;big m menu&nbsp;» ou «&nbsp;big m + ville&nbsp;»&nbsp;: des visiteurs qui cherchent où et quoi manger.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Big M · Offre partenaires 2027</span><span>4</span></div>
+</section>
+
+<!-- 5. NOUVEAU SITE -->
+<section class="slide orange">
+  <div class="kicker">Nouveau site · depuis le 10 novembre 2026</div>
+  <h2>Des visiteurs qui restent<br>deux fois plus longtemps</h2>
+  <div class="row" style="margin-top:40px;gap:40px;align-items:flex-end">
+    <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:22px">
+      <div class="stat"><div class="n">×&nbsp;2,1</div><div class="l">pages vues par visite<br><span style="font-size:19px">1,98 → 4,16</span></div></div>
+      <div class="stat"><div class="n">+&nbsp;81&nbsp;%</div><div class="l">de temps passé par visite<br><span style="font-size:19px">1 min 43 → 3 min 07</span></div></div>
+      <div class="stat"><div class="n">+&nbsp;27&nbsp;%</div><div class="l">de pages vues<br><span style="font-size:19px">48 939 → 62 020</span></div></div>
+      <div class="stat"><div class="n">+&nbsp;34&nbsp;%</div><div class="l">d'apparitions dans Google<br><span style="font-size:19px">593 559 → 794 870</span></div></div>
+    </div>
+    <div style="width:330px"><div class="phone"><img src="m_home.jpg"></div></div>
+  </div>
+  <p style="margin-top:28px;font-size:18px;color:rgba(255,255,255,.85)">5 semaines avant le lancement (05/10 → 08/11/2026) comparées aux 5 semaines après (10/11 → 14/12/2026). Un emplacement est donc vu plus souvent, et plus longtemps.</p>
+</section>
+
+<!-- 6. CARTE DES EMPLACEMENTS -->
+<section class="slide">
+  <div class="kicker">Les emplacements</div>
+  <h2>16 façons d'être vu</h2>
+  <div class="row" style="margin-top:50px;gap:44px">
+    <div style="flex:1.15">
+      <span class="tag ok">Disponibles tout de suite</span>
+      <div style="display:grid;grid-template-columns:1fr;gap:12px;margin-top:20px;font-size:24px">
+        <div class="pill"><b>1</b> Bannière du slider d'accueil</div>
+        <div class="pill"><b>2</b> Bannières de la page «&nbsp;La carte&nbsp;»</div>
+        <div class="pill"><b>3</b> Bannières par catégorie (Menus, Desserts, Boissons…)</div>
+        <div class="pill"><b>4</b> Popup de la page d'accueil</div>
+        <div class="pill"><b>5</b> Jeu concours co-brandé</div>
+        <div class="pill"><b>6</b> Campagne événementielle complète</div>
+        <div class="pill"><b>7</b> Promos dans les restaurants</div>
+      </div>
+    </div>
+    <div style="flex:1">
+      <span class="tag dev">Sur demande</span>
+      <div style="display:grid;grid-template-columns:1fr;gap:12px;margin-top:20px;font-size:24px">
+        <div class="pill"><b>8</b> «&nbsp;En partenariat avec&nbsp;» sur une fiche produit</div>
+        <div class="pill"><b>9</b> Pastille de marque sur la carte</div>
+        <div class="pill"><b>10</b> «&nbsp;Ça va bien avec&nbsp;» sponsorisé</div>
+        <div class="pill"><b>11</b> Position dans la fenêtre «&nbsp;Commander&nbsp;»</div>
+        <div class="pill"><b>12</b> Logo dans le menu du site</div>
+        <div class="pill"><b>13</b> «&nbsp;Nos partenaires&nbsp;» en pied de page</div>
+        <div class="pill"><b>14</b> Lot sur la roue de la fortune en restaurant</div>
+        <div class="pill"><b>15</b> Alertes promo et e-mails aux abonnés</div>
+        <div class="pill"><b>16</b> Co-branding sur nos emballages</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Big M · Offre partenaires 2027</span><span>6</span></div>
+</section>
+
+<!-- 7. SLIDER D'ACCUEIL -->
+<section class="slide">
+  <div class="row" style="height:100%;align-items:center;gap:60px">
+    <div class="col" style="width:640px">
+      <div class="kicker"><b>1</b>Disponible</div>
+      <h2 style="font-size:66px">La bannière<br>du slider d'accueil</h2>
+      <p class="lead" style="font-size:26px">Le premier écran du site, sur ordinateur comme sur mobile. L'emplacement le plus visible.</p>
+      <dl class="spec">
+        <dt>Format</dt><dd>image 2400 × 1200 (ordinateur) et 1200 × 900 (mobile), ou vidéo</dd>
+        <dt>Durée</dt><dd>à la semaine ou au mois, affichage et retrait automatiques aux dates prévues</dd>
+        <dt>Options</dt><dd>1re position du slider, lien vers votre page</dd>
+      </dl>
+      <div class="audience"><span class="n">≈&nbsp;9&nbsp;100</span><span class="l">pages vues de l'accueil par mois</span></div>
+    </div>
+    <div style="flex:1;position:relative;height:760px">
+      <div class="browser" style="position:absolute;left:0;top:40px;width:920px"><img src="hero_d.jpg"></div>
+      <div class="phone" style="position:absolute;right:0;top:170px;width:300px"><img src="hero_m.jpg"></div>
+    </div>
+  </div>
+  <div class="foot"><span>Maquette · «&nbsp;Votre marque&nbsp;» remplace votre visuel</span><span>7</span></div>
+</section>
+
+<!-- 8. POPUP -->
+<section class="slide">
+  <div class="row" style="height:100%;align-items:center;gap:60px">
+    <div style="flex:1;position:relative;height:760px">
+      <div class="browser" style="position:absolute;left:0;top:40px;width:920px"><img src="popup_d.jpg"></div>
+      <div class="phone" style="position:absolute;right:0;top:170px;width:300px"><img src="popup_m.jpg"></div>
+    </div>
+    <div class="col" style="width:620px">
+      <div class="kicker"><b>4</b>Disponible</div>
+      <h2 style="font-size:66px">La popup<br>de la page d'accueil</h2>
+      <p class="lead" style="font-size:26px">Une affiche plein écran qui mène vers votre page. Impossible à manquer, sans lasser&nbsp;: au plus une fois par jour pour un même visiteur.</p>
+      <dl class="spec">
+        <dt>Usage</dt><dd>lancement, vote, temps fort</dd>
+        <dt>Durée</dt><dd>exclusivité courte, quelques jours</dd>
+        <dt>Référence</dt><dd>le vote Fuze Tea de la Box du peuple</dd>
+      </dl>
+      <div class="audience"><span class="n">≈&nbsp;6&nbsp;600</span><span class="l">visites de l'accueil par mois, autant d'affichages possibles</span></div>
+    </div>
+  </div>
+  <div class="foot"><span>Maquette · «&nbsp;Votre marque&nbsp;» remplace votre visuel</span><span>8</span></div>
+</section>
+
+<!-- 9. LA CARTE & CATÉGORIES -->
+<section class="slide">
+  <div class="kicker"><b>2</b><b>3</b>Disponibles</div>
+  <h2 style="font-size:66px">La carte et ses catégories&nbsp;: un public qui a faim</h2>
+  <div class="row" style="margin-top:34px;gap:50px">
+    <div class="col" style="flex:1;gap:24px">
+      <div class="browser"><img src="carte_d.jpg" style="height:520px;object-fit:cover;object-position:top"></div>
+      <p style="font-size:22px;color:var(--muted)">Une bannière en haut de «&nbsp;La carte&nbsp;» ou d'une catégorie&nbsp;: votre marque à côté des produits qui lui ressemblent (une boisson dans Boissons, un dessert dans Desserts, une plateforme de livraison dans Menus).</p>
+    </div>
+    <div class="col" style="width:640px">
+      <h3 style="font-size:28px">Pages vues par mois</h3>
+      <p class="note" style="margin-bottom:24px;font-size:18px">Estimation sur le nouveau site</p>
+      <div class="bars" style="grid-template-columns:200px 1fr 100px;gap:11px 16px;font-size:20px">
+        <div class="lab">La carte</div><div class="track"><div class="bar" style="width:100%"></div></div><div class="val">8&nbsp;850</div>
+        <div class="lab">Menus</div><div class="track"><div class="bar" style="width:78.5%"></div></div><div class="val">6&nbsp;950</div>
+        <div class="lab">Box</div><div class="track"><div class="bar" style="width:29.4%"></div></div><div class="val">2&nbsp;600</div>
+        <div class="lab">Nouveautés</div><div class="track"><div class="bar" style="width:21.5%"></div></div><div class="val">1&nbsp;900</div>
+        <div class="lab">Burgers</div><div class="track"><div class="bar" style="width:20%"></div></div><div class="val">1&nbsp;770</div>
+        <div class="lab">Petite faim</div><div class="track"><div class="bar" style="width:10.1%"></div></div><div class="val">890</div>
+        <div class="lab">Wraps</div><div class="track"><div class="bar" style="width:9.5%"></div></div><div class="val">840</div>
+        <div class="lab">Tex-Mex</div><div class="track"><div class="bar" style="width:7.8%"></div></div><div class="val">690</div>
+        <div class="lab">Desserts</div><div class="track"><div class="bar" style="width:6.7%"></div></div><div class="val">590</div>
+        <div class="lab">Boissons</div><div class="track"><div class="bar" style="width:2.1%"></div></div><div class="val">190</div>
+      </div>
+      <p class="note" style="margin-top:22px;font-size:18px">Pour les petites catégories, nous conseillons d'ajouter la bannière de «&nbsp;La carte&nbsp;» ou la pastille de marque (n°&nbsp;9).</p>
+    </div>
+  </div>
+  <div class="foot"><span>Maquette · «&nbsp;Votre marque&nbsp;» remplace votre visuel</span><span>9</span></div>
+</section>
+
+<!-- 10. JEU CONCOURS -->
+<section class="slide">
+  <div class="row" style="height:100%;align-items:center;gap:60px">
+    <div class="col" style="width:640px">
+      <div class="kicker"><b>5</b>Disponible</div>
+      <h2 style="font-size:66px">Le jeu concours<br>co-brandé</h2>
+      <p class="lead" style="font-size:26px">Le format le plus engageant. Un partenaire par jeu&nbsp;: votre logo, vos mentions, vos lots et vos dates.</p>
+      <dl class="spec">
+        <dt>Visible sur</dt><dd>la page du jeu, les fiches des restaurants participants et le bouton flottant présent sur tout le site</dd>
+        <dt>En restaurant</dt><dd>QR code et participation avec achat</dd>
+      </dl>
+      <div class="audience" style="background:var(--btn)"><span class="n" style="color:#fff">67</span><span class="l" style="color:#fff">restaurants participants au jeu Big M × Oasis (novembre 2026)</span></div>
+    </div>
+    <div style="flex:1;position:relative;height:760px">
+      <div class="browser" style="position:absolute;left:0;top:40px;width:920px"><img src="d_jeu.jpg"></div>
+      <div class="phone" style="position:absolute;right:0;top:170px;width:300px"><img src="m_jeu.jpg"></div>
+    </div>
+  </div>
+  <div class="foot"><span>Référence réelle · Jeu Big M × Oasis, terminé le 22 novembre 2026</span><span>10</span></div>
+</section>
+
+<!-- 11. CAMPAGNE ÉVÉNEMENTIELLE -->
+<section class="slide dark">
+  <div class="row" style="height:100%;align-items:center;gap:60px">
+    <div style="flex:1;position:relative;height:760px">
+      <div class="browser" style="position:absolute;left:0;top:40px;width:920px"><img src="d_bdp.jpg"></div>
+      <div class="phone" style="position:absolute;right:0;top:170px;width:300px;background:#000"><img src="m_bdp.jpg"></div>
+    </div>
+    <div class="col" style="width:620px">
+      <div class="kicker" style="color:var(--yellow)"><b style="background:var(--yellow);color:var(--ink)">6</b>Offre premium</div>
+      <h2 style="font-size:66px">La campagne<br>événementielle</h2>
+      <p class="lead" style="font-size:26px;color:var(--cream)">Une histoire autour de votre marque, du site aux réseaux sociaux.</p>
+      <dl class="spec" style="color:var(--cream)">
+        <dt style="color:var(--yellow)">Page dédiée</dt><dd style="color:var(--cream)">avec animation et vote</dd>
+        <dt style="color:var(--yellow)">Relais</dt><dd style="color:var(--cream)">popup d'accueil, slider, influenceurs</dd>
+        <dt style="color:var(--yellow)">Bilan</dt><dd style="color:var(--cream)">chiffres de la campagne en fin d'opération</dd>
+      </dl>
+      <p style="margin-top:30px;font-size:22px;color:var(--cream)">Déjà réalisée avec <strong style="color:#fff">Fuze Tea</strong>&nbsp;: «&nbsp;la Box du peuple&nbsp;», un road trip de 3 influenceurs de Paris à Tignes pour trouver la prochaine box.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Référence réelle · Big M × Fuze Tea, la Box du peuple</span><span>11</span></div>
+</section>
+
+<!-- 12. PROMOS -->
+<section class="slide">
+  <div class="kicker"><b>7</b>Disponible</div>
+  <h2 style="font-size:66px">Votre offre dans les promos des restaurants</h2>
+  <div class="row" style="margin-top:34px;gap:56px;align-items:flex-start">
+    <div class="browser" style="flex:1"><img src="promos_d.jpg"></div>
+    <div class="col" style="width:520px">
+      <p style="font-size:25px;color:var(--muted)">Une offre ciblée par ville ou par restaurant, par exemple «&nbsp;Menu + boisson offerte, cette semaine à Toulouse&nbsp;».</p>
+      <h3 style="font-size:26px;margin:30px 0 14px">Affichée à 4 endroits</h3>
+      <div class="facts" style="margin-top:0;gap:12px">
+        <div class="fact" style="font-size:23px">la page Promos</div>
+        <div class="fact" style="font-size:23px">la fiche du restaurant</div>
+        <div class="fact" style="font-size:23px">le bouton flottant</div>
+        <div class="fact" style="font-size:23px">les alertes envoyées aux abonnés</div>
+      </div>
+      <div class="audience"><span class="n">≈&nbsp;3&nbsp;600</span><span class="l">pages vues par mois (Promos et fiches des restaurants)</span></div>
+    </div>
+  </div>
+  <div class="foot"><span>Maquette · «&nbsp;Votre marque&nbsp;» remplace votre visuel</span><span>12</span></div>
+</section>
+
+<!-- 13. PRODUITS -->
+<section class="slide">
+  <div class="kicker"><b>8</b><b>9</b><b>10</b>Sur demande</div>
+  <h2 style="font-size:66px">Votre marque dans nos produits</h2>
+  <div class="row" style="margin-top:30px;gap:40px;align-items:flex-start">
+    <div class="col" style="flex:1;gap:14px">
+      <div class="browser"><img src="produit_d.jpg"></div>
+      <p style="font-size:21px"><strong style="font-family:Fredoka;font-weight:600;color:var(--btn)">8 · «&nbsp;En partenariat avec&nbsp;»</strong> sur la fiche du produit co-brandé</p>
+    </div>
+    <div class="col" style="flex:1;gap:14px">
+      <div class="browser"><img src="desserts_pastille_d.jpg"></div>
+      <p style="font-size:21px"><strong style="font-family:Fredoka;font-weight:600;color:var(--btn)">9 · Pastille de marque</strong> sur la vignette, dans la carte</p>
+    </div>
+  </div>
+  <div class="row" style="margin-top:26px;gap:40px;align-items:center">
+    <p style="flex:1;font-size:22px;color:var(--muted)"><strong style="font-family:Fredoka;font-weight:600;color:var(--btn)">10 · «&nbsp;Ça va bien avec&nbsp;» sponsorisé&nbsp;:</strong> votre boisson ou votre dessert proposé en suggestion sur chaque fiche produit.</p>
+    <div class="audience" style="margin:0"><span class="n">≈&nbsp;11&nbsp;000</span><span class="l">pages vues de fiches produits par mois</span></div>
+  </div>
+  <div class="foot"><span>Maquettes · «&nbsp;Votre marque&nbsp;» remplace votre logo</span><span>13</span></div>
+</section>
+
+<!-- 14. COMMANDER -->
+<section class="slide">
+  <div class="row" style="height:100%;align-items:center;gap:60px">
+    <div class="col" style="width:640px">
+      <div class="kicker"><b>11</b>Sur demande</div>
+      <h2 style="font-size:66px">Au moment<br>de commander</h2>
+      <p class="lead" style="font-size:26px">Le bouton «&nbsp;Commander&nbsp;» est présent sur toutes les pages. La fenêtre qui s'ouvre propose les plateformes de livraison du restaurant choisi&nbsp;: l'emplacement le plus naturel pour une marque de livraison.</p>
+      <dl class="spec">
+        <dt>Options</dt><dd>1re position, badge «&nbsp;Partenaire&nbsp;», logo en grand</dd>
+        <dt>Exclusivité</dt><dd>à discuter</dd>
+      </dl>
+    </div>
+    <div style="flex:1;position:relative;height:760px">
+      <div class="browser" style="position:absolute;left:0;top:40px;width:920px"><img src="commander_d.jpg"></div>
+      <div class="phone" style="position:absolute;right:0;top:170px;width:300px"><img src="commander_m.jpg"></div>
+    </div>
+  </div>
+  <div class="foot"><span>Maquette · «&nbsp;Votre plateforme&nbsp;» remplace votre logo</span><span>14</span></div>
+</section>
+
+<!-- 15. MENU & PIED DE PAGE -->
+<section class="slide">
+  <div class="kicker"><b>12</b><b>13</b>Sur demande</div>
+  <h2 style="font-size:66px">Présent sur toutes les pages</h2>
+  <p class="lead" style="font-size:26px">Discret mais permanent&nbsp;: idéal pour un partenariat de longue durée.</p>
+  <div class="row" style="margin-top:36px;gap:44px;align-items:flex-start">
+    <div class="col" style="flex:1;gap:16px">
+      <img class="shot" src="header_crop.jpg">
+      <p style="font-size:21px"><strong style="font-family:Fredoka;font-weight:600;color:var(--btn)">12 · «&nbsp;Livraison avec…&nbsp;»</strong> sous le bouton Commander, dans le menu latéral et dans la barre d'onglets sur mobile</p>
+      <div class="audience"><span class="n">≈&nbsp;53&nbsp;000</span><span class="l">pages vues par mois sur l'ensemble du site</span></div>
+    </div>
+    <div class="col" style="flex:1.25;gap:16px">
+      <img class="shot" src="footer_d.jpg">
+      <p style="font-size:21px"><strong style="font-family:Fredoka;font-weight:600;color:var(--btn)">13 · «&nbsp;Nos partenaires&nbsp;»</strong> dans le pied de page de tout le site</p>
+    </div>
+  </div>
+  <div class="foot"><span>Maquettes · «&nbsp;Votre marque&nbsp;» remplace votre logo</span><span>15</span></div>
+</section>
+
+<!-- 16. EN RESTAURANT & ABONNÉS -->
+<section class="slide">
+  <div class="kicker"><b>14</b><b>15</b>Sur demande</div>
+  <h2 style="font-size:66px">Au-delà du site</h2>
+  <div class="row" style="margin-top:50px;gap:40px">
+    <div class="stat" style="flex:1;padding:50px">
+      <h3 style="font-size:40px">La roue de la fortune</h3>
+      <p style="font-size:25px;color:var(--muted);margin-top:16px">En restaurant, les clients laissent un avis par QR code et tentent leur chance. Votre lot et votre logo sur la roue&nbsp;: une visibilité directement au comptoir.</p>
+    </div>
+    <div class="stat" style="flex:1;padding:50px">
+      <h3 style="font-size:40px">Alertes promo et e-mails</h3>
+      <p style="font-size:25px;color:var(--muted);margin-top:16px">Votre offre parrainée dans une alerte ou un e-mail aux abonnés Big M. Réservé aux offres vraiment utiles au client.</p>
+    </div>
+  </div>
+  <div class="row" style="margin-top:40px;gap:24px">
+    <img src="mbox.jpg" style="width:380px;height:300px;object-fit:cover;border-radius:24px">
+    <img src="d_resto.jpg" style="flex:1;height:300px;object-fit:cover;object-position:top;border-radius:24px">
+  </div>
+  <div class="foot"><span>Big M · Offre partenaires 2027</span><span>16</span></div>
+</section>
+
+
+<!-- 17. EMBALLAGES CO-BRANDÉS -->
+<section class="slide">
+  <div class="kicker"><b>16</b>Sur demande · en restaurant</div>
+  <h2 style="font-size:66px">Votre marque sur nos emballages</h2>
+  <p class="lead" style="font-size:26px">Le co-branding qui part avec le client&nbsp;: du comptoir jusqu'à la maison, dans les 72 restaurants Big M.</p>
+  <div class="row" style="margin-top:34px;gap:50px;align-items:center">
+    <div style="width:520px;flex:none;position:relative"><svg viewBox="0 0 520 640" width="520" height="640">
+ <defs><linearGradient id="kr" x1="0" x2="1"><stop offset="0" stop-color="#a87947"/><stop offset=".18" stop-color="#c99a66"/><stop offset=".82" stop-color="#c99a66"/><stop offset="1" stop-color="#a87947"/></linearGradient></defs>
+ <ellipse cx="260" cy="618" rx="220" ry="16" fill="rgba(43,20,6,.15)"/>
+ <path d="M170 170 C170 60 350 60 350 170" fill="none" stroke="#a87947" stroke-width="16" stroke-linecap="round"/>
+ <path d="M70 170 H450 L430 610 H90 Z" fill="url(#kr)"/>
+ <path d="M70 170 H450 L446 200 H74 Z" fill="#a87947" opacity=".55"/>
+ <image href="logo.png" x="185" y="230" width="150" height="150" style="filter:brightness(.35) sepia(1) saturate(2)"/>
+ <text x="260" y="425" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="44" fill="#2b1406">×</text>
+ <g transform="translate(260 480)">
+  <circle cx="-152" cy="0" r="17" fill="#0f4a46"/><circle cx="-152" cy="0" r="9" fill="#7fe0c4"/>
+  <text x="22" y="12" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="34" letter-spacing="1.5" fill="#0f4a46">VOTRE MARQUE</text>
+ </g>
+ <text x="260" y="575" text-anchor="middle" font-family="Figtree" font-weight="600" font-size="15" letter-spacing="2" fill="#2b1406" opacity=".7">C'EST ÇA QU'ON AIME !</text>
+</svg>
+      <span class="tag" style="position:absolute;top:8px;left:0;background:#fff;color:var(--muted);box-shadow:0 1px 0 var(--line)">Maquette</span></div>
+    <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:18px"><div class="stat" style="padding:26px 28px;display:flex;gap:20px;align-items:center"><svg viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#2b1406" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 22h36l-3 34H17z" fill="#c99a66"/><path d="M24 22v-6a8 8 0 0 1 16 0v6"/></svg><div><div style="font:600 25px/1.15 Fredoka">Sac kraft de commande à poignées</div><div style="font-size:19px;color:var(--muted);margin-top:6px">livraison et vente à emporter</div></div></div><div class="stat" style="padding:26px 28px;display:flex;gap:20px;align-items:center"><svg viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#2b1406" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 12h28v44H18z" fill="#c99a66"/><path d="M18 18l4-6M46 18l-4-6M18 18h28"/></svg><div><div style="font:600 25px/1.15 Fredoka">Sac kraft simple</div><div style="font-size:19px;color:var(--muted);margin-top:6px">commandes au comptoir</div></div></div><div class="stat" style="padding:26px 28px;display:flex;gap:20px;align-items:center"><svg viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#2b1406" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M24 26V10M30 26V8M36 26V11M42 26V13M20 26V14" stroke="#e0a21a"/><path d="M16 26h34l-5 30H21z" fill="#c99a66"/></svg><div><div style="font:600 25px/1.15 Fredoka">Pochette kraft à frites</div><div style="font-size:19px;color:var(--muted);margin-top:6px">dans chaque menu</div></div></div><div class="stat" style="padding:26px 28px;display:flex;gap:20px;align-items:center"><svg viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#2b1406" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M16 16h32v40H16z" fill="#c99a66"/><path d="M26 30h.01M38 30h.01" stroke-width="5"/><path d="M26 40c3 4 9 4 12 0"/><path d="M16 16l5-6h22l5 6"/></svg><div><div style="font:600 25px/1.15 Fredoka">Sachet kraft menu enfant</div><div style="font-size:19px;color:var(--muted);margin-top:6px">cible familles</div></div></div><div class="stat" style="padding:26px 28px;display:flex;gap:20px;align-items:center"><svg viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#2b1406" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 28h28l-4 28H22z" fill="#c99a66"/><path d="M20 28c0-10 24-10 24 0" fill="#f6e4d6"/><path d="M32 18v-8"/></svg><div><div style="font:600 25px/1.15 Fredoka">Boîte pour les glaces</div><div style="font-size:19px;color:var(--muted);margin-top:6px">idéal marque de dessert</div></div></div><div class="stat" style="padding:26px 28px;display:flex;gap:20px;align-items:center"><svg viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#2b1406" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 26l22-10 22 10v26L32 60 10 52z" fill="#c99a66"/><path d="M10 26l22 10 22-10M32 36v24"/></svg><div><div style="font:600 25px/1.15 Fredoka">Box du peuple</div><div style="font-size:19px;color:var(--muted);margin-top:6px">la box à partager de l'opération avec Fuze Tea</div></div></div></div>
+  </div>
+  <div class="foot"><span>Maquette · «&nbsp;Votre marque&nbsp;» remplace votre logo</span><span>17</span></div>
+</section>
+
+<!-- 17. AUDIENCE PAR EMPLACEMENT -->
+<section class="slide">
+  <div class="kicker">En chiffres</div>
+  <h2 style="font-size:66px">L'audience de chaque emplacement</h2>
+  <p class="note" style="font-size:21px;margin-bottom:38px">Pages vues par mois, estimées sur le nouveau site (10/11 → 14/12/2026). Minimum&nbsp;: seuls les visiteurs ayant accepté la mesure d'audience sont comptés.</p>
+  <div class="bars big" style="grid-template-columns:600px 1fr 150px;gap:30px 26px;font-size:26px">
+    <div class="lab">Menu, logo et pied de page · n°&nbsp;12, 13</div><div class="track"><div class="bar" style="width:100%"></div></div><div class="val">53&nbsp;200</div>
+    <div class="lab">Bannières des catégories (toutes) · n°&nbsp;3, 9</div><div class="track"><div class="bar" style="width:30.8%"></div></div><div class="val">16&nbsp;400</div>
+    <div class="lab">Fiches produits · n°&nbsp;8, 10</div><div class="track"><div class="bar" style="width:20.7%"></div></div><div class="val">11&nbsp;000</div>
+    <div class="lab">Slider d'accueil et popup · n°&nbsp;1, 4</div><div class="track"><div class="bar" style="width:17.1%"></div></div><div class="val">9&nbsp;100</div>
+    <div class="lab">Page «&nbsp;La carte&nbsp;» · n°&nbsp;2</div><div class="track"><div class="bar" style="width:16.6%"></div></div><div class="val">8&nbsp;850</div>
+    <div class="lab">Catégorie Menus · n°&nbsp;3</div><div class="track"><div class="bar" style="width:13.1%"></div></div><div class="val">6&nbsp;950</div>
+    <div class="lab">Promos et fiches restaurants · n°&nbsp;7</div><div class="track"><div class="bar" style="width:6.8%"></div></div><div class="val">3&nbsp;600</div>
+  </div>
+  <p style="margin-top:40px;font-size:23px;color:var(--muted);max-width:1500px">Jeux concours et campagnes événementielles&nbsp;: leur audience dépend surtout de la promotion qui les accompagne (popup, slider, bouton flottant, réseaux sociaux, restaurants).</p>
+  <div class="foot"><span>Big M · Offre partenaires 2027</span><span>18</span></div>
+</section>
+
+<!-- 18. PACKS -->
+<section class="slide">
+  <div class="kicker">Nos offres</div>
+  <h2 style="font-size:66px">Trois packs, selon votre objectif</h2>
+  <div class="row" style="margin-top:50px;gap:30px;align-items:stretch;height:640px">
+    <div class="stat" style="flex:1;padding:52px;display:flex;flex-direction:column">
+      <span class="tag ok" style="align-self:flex-start">Longue durée</span>
+      <h3 style="font-size:52px;margin-top:22px">Visibilité</h3>
+      <p style="font-size:23px;color:var(--muted);margin:12px 0 26px">Être présent toute l'année, sur toutes les pages.</p>
+      <div class="facts" style="margin-top:0;gap:10px"><div class="fact" style="font-size:25px">Logo dans le pied de page</div><div class="fact" style="font-size:25px">Mention dans le menu</div><div class="fact" style="font-size:25px">Logo sur les fiches produits</div></div>
+      <div style="margin-top:auto;padding-top:26px;font:600 24px Fredoka;color:var(--btn)">6 à 12 mois</div>
+    </div>
+    <div class="stat" style="flex:1;padding:52px;display:flex;flex-direction:column;background:var(--btn);color:#fff">
+      <span class="tag" style="align-self:flex-start;background:#fff;color:var(--btn)">Temps fort</span>
+      <h3 style="font-size:52px;margin-top:22px;color:#fff">Campagne</h3>
+      <p style="font-size:23px;color:rgba(255,255,255,.88);margin:12px 0 26px">Un lancement, une offre, une saison.</p>
+      <div class="facts" style="margin-top:0;gap:10px;color:#fff"><div class="fact" style="font-size:25px">Bannière du slider d'accueil</div><div class="fact" style="font-size:25px">Bannières de la carte ou d'une catégorie</div><div class="fact" style="font-size:25px">Popup d'accueil</div></div>
+      <div style="margin-top:auto;padding-top:26px;font:600 24px Fredoka;color:var(--yellow)">1 à 4 semaines</div>
+    </div>
+    <div class="stat" style="flex:1;padding:52px;display:flex;flex-direction:column;background:var(--ink);color:var(--cream)">
+      <span class="tag" style="align-self:flex-start;background:var(--yellow);color:var(--ink)">Premium</span>
+      <h3 style="font-size:52px;margin-top:22px;color:#fff">Événement</h3>
+      <p style="font-size:23px;color:var(--cream);margin:12px 0 26px">Une opération qui fait parler de votre marque.</p>
+      <div class="facts" style="margin-top:0;gap:10px"><div class="fact" style="font-size:25px">Jeu concours co-brandé ou page dédiée</div><div class="fact" style="font-size:25px">Relais popup, slider et restaurants</div><div class="fact" style="font-size:25px">Emballages co-brandés en restaurant</div><div class="fact" style="font-size:25px">Bilan chiffré en fin d'opération</div></div>
+      <div style="margin-top:auto;padding-top:26px;font:600 24px Fredoka;color:var(--yellow)">Sur mesure</div>
+    </div>
+  </div>
+  <p class="note" style="margin-top:28px;font-size:20px">Tarifs sur demande&nbsp;: au forfait à la semaine ou au mois, ou selon l'audience.</p>
+  <div class="foot"><span>Big M · Offre partenaires 2027</span><span>19</span></div>
+</section>
+
+<!-- 19. ENGAGEMENTS -->
+<section class="slide">
+  <div class="kicker">Nos engagements</div>
+  <h2 style="font-size:66px">Un partenariat clair et efficace</h2>
+  <div class="eng" style="display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:56px">
+    <div class="stat"><h3>Un seul partenaire par emplacement</h3><p style="font-size:23px;color:var(--muted)">Sur une même période, votre marque n'est pas noyée parmi d'autres.</p></div>
+    <div class="stat"><h3>Une publicité identifiable</h3><p style="font-size:23px;color:var(--muted)">Chaque emplacement payant porte la mention «&nbsp;Partenaire&nbsp;», comme le demande la loi.</p></div>
+    <div class="stat"><h3>Votre charte respectée</h3><p style="font-size:23px;color:var(--muted)">Logos et visuels utilisés selon votre accord écrit et votre charte graphique.</p></div>
+    <div class="stat"><h3>Un bilan chiffré</h3><p style="font-size:23px;color:var(--muted)">En fin de campagne, les chiffres d'audience des pages concernées, et le détail des affichages et des clics dès que leur suivi est en place.</p></div>
+  </div>
+  <p class="note" style="margin-top:28px;font-size:19px">Les visuels alimentaires portent la mention mangerbouger.fr.</p>
+  <div class="foot"><span>Big M · Offre partenaires 2027</span><span>20</span></div>
+</section>
+
+<!-- 20. CONTACT -->
+<section class="slide orange" style="display:flex;flex-direction:column;justify-content:center">
+  <img src="logo.png" style="width:150px;filter:brightness(0) invert(1);margin-bottom:56px">
+  <h2 style="font-size:104px">Construisons votre<br>campagne ensemble</h2>
+  <p style="font-size:32px;margin-top:20px;max-width:1200px">Dites-nous votre objectif, vos dates et vos produits&nbsp;: nous vous proposons les emplacements et le pack qui vous conviennent.</p>
+  <div style="margin-top:60px;display:inline-flex;align-self:flex-start;gap:16px;align-items:center;background:#fff;color:var(--btn);border-radius:999px;padding:24px 40px;font:600 34px Fredoka">contact@bigm-burger.fr</div>
+  <p style="position:absolute;left:120px;bottom:50px;font-size:20px;color:rgba(255,255,255,.8)">bigm-burger.fr · Big M, c'est ça qu'on aime&nbsp;!</p>
+</section>
+
+</body>
+</html>
