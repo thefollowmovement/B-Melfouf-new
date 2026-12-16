@@ -34,7 +34,8 @@ function bigm_vote_popup_html(): string {
 		. '<dialog class="bvp" aria-labelledby="bvp-titre">'
 		. '<div class="bvp__carte">'
 		. '<h2 class="bvp__titre" id="bvp-titre">' . esc_html( (string) $r['titre'] ) . '</h2>'
-		. '<a class="bvp__lien" href="' . esc_url( bigm_vote_adresse() ) . '" data-bvp-lien>'
+		// Emplacement mesuré par bigm-core (affichages, clics : Réglages Big M → Audience).
+		. '<a class="bvp__lien" href="' . esc_url( bigm_vote_adresse() ) . '" data-bvp-lien data-bigm-pub="Popup accueil · ' . esc_attr( (string) $r['partenaire'] ?: 'vote' ) . '">'
 		. '<img src="' . esc_url( $img['url'] ) . '"' . ( '' !== $img['srcset'] ? ' srcset="' . esc_attr( $img['srcset'] ) . '" sizes="(min-width: 640px) 560px, 92vw"' : '' )
 		. ' alt="' . esc_attr( $img['alt'] ) . '" width="' . (int) $img['largeur'] . '" height="' . (int) $img['hauteur'] . '" decoding="async"></a>'
 		. '<button type="button" class="bvp__fermer" data-bvp-fermer autofocus aria-label="Fermer">'

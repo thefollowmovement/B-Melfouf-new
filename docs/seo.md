@@ -196,6 +196,28 @@ Après ces corrections, même test, pages déjà en cache :
 
 Cette fois Leaflet s'est chargé (tuiles et photos des avis Google toujours bloquées par le proxy, d'où « Bonnes pratiques 96 »). Accessibilité 97 sur les pages restaurants : liens des crédits de la carte pas assez distincts (soulignés par bigm-core 0.9.3) et épingle de la carte de la fiche sans nom accessible (StoreLocatore). Sur l'accueil, l'optimisation des images d'Elementor donnait aussi la priorité haute au logo de l'en-tête (768 × 941 px déclarés) : bigm-child 0.6.6 le sert en taille « medium » (245 × 300, 18 Ko au lieu de 34) avec `fetchpriority="auto"`.
 
+## Mesure d'audience sans cookie (bigm-core 0.17)
+
+Google Analytics ne compte que les visiteurs qui acceptent les cookies (son script est bloqué jusqu'à l'accord). `inc/audience.php` compte **tous** les visiteurs, avec ou sans accord : mesure exemptée de consentement par la CNIL (« mesure d'audience strictement nécessaire »), car :
+
+- faite par le site lui-même, aucune donnée envoyée à un tiers ;
+- aucun cookie, rien d'écrit dans le navigateur (sauf le choix de s'opposer) ;
+- adresse IP jamais gardée : un visiteur est reconnu le jour même seulement, par une empreinte (IP + navigateur + sel du jour, option `bigm_audience_sel`) dont le sel est remplacé chaque jour ;
+- données qui ne servent qu'à compter, gardées 13 mois (tâche `bigm_audience_menage`) ;
+- opposition : code court `[bigm_audience_opposition]` (bouton « Ne plus être compté », `localStorage` `bigm_audience_non`), **à poser dans la politique de confidentialité**, avec un paragraphe du type : « Nous mesurons la fréquentation du site de façon anonyme, sans cookie : pages vues, temps passé, type d'appareil et site d'où vous venez. Votre adresse IP n'est pas conservée et vous n'êtes pas reconnu d'un jour à l'autre. Ces statistiques sont conservées 13 mois et ne sont pas transmises à des tiers. »
+
+**Fonctionnement.** Pages en cache : `assets/js/audience.js` (toutes les pages publiques, différé, jamais pour un compte qui peut modifier le contenu ni dans les aperçus) envoie par `navigator.sendBeacon` à `POST bigm/v1/audience` (corps JSON en `text/plain`, réponse 204) : une **vue** (chemin, type de page de `bigm_audience_type_page()`, largeur d'écran, page d'avant, `utm_source`), sa **durée** (onglet visible seulement, 30 min au plus, envoyée quand la page est cachée ou quittée), et les **affichages** (moitié visible pendant 1 s, un par page) et **clics** des emplacements `[data-bigm-pub="Nom"]`. Robots, Lighthouse et aperçus de liens écartés (`bigm_audience_robot()`). Une page préchargée n'est comptée qu'une fois affichée ; un retour depuis le cache du navigateur compte une vue.
+
+**Tables.** `{prefix}bigm_audience` (une ligne par vue : jour, heure, chemin, type, objet, appareil, source et `entree` pour la première page d'une visite, empreinte du jour, durée) et `{prefix}bigm_audience_pub` (jour, emplacement, affichages, clics). Créées par `bigm_audience_installer()` (option `bigm_audience_version`).
+
+**Emplacements.** Chaque slide des sliders porte `data-bigm-pub="{titre du slider} · {texte alternatif de la slide}"` : donner un texte alternatif parlant aux bannières partenaires (« Deliveroo – livraison offerte »). La popup du vote (bigm-vote 1.3.3) aussi. Pour un autre bloc, ajouter l'attribut.
+
+**Lire les chiffres.** Réglages Big M → **Audience** : visiteurs (personnes différentes chaque jour, additionnées : un habitué qui vient trois jours compte trois fois, puisqu'il n'est pas reconnu d'un jour à l'autre), visites, pages vues, pages par visite, temps par visite et par page, visiteurs par jour, appareils, provenance des visites (Google, Instagram, accès direct…), rubriques, emplacements (affichages, clics, taux de clic), pages les plus vues ; 7 jours, 30 jours, 3 mois, 12 mois ; export CSV. API : `GET bigm/v1/audience/stats?jours=30` ou `?debut=AAAA-MM-JJ&fin=AAAA-MM-JJ` (administrateurs). Case « Mesure d'audience » de Réglages Big M → Référencement pour l'arrêter. Rien avant l'installation : les chiffres commencent le jour de la mise à jour (`bigm_audience_depuis`).
+
+**Vues des fiches restaurants** (tableau de bord de StoreLocatore) : comptées par le navigateur depuis StoreLocatore 2.21 ; avant, les fiches étant en cache jusqu'à minuit, seul le premier affichage après chaque vidage comptait.
+
+Test : `wp eval-file tests/wp/test-bigm-audience.php --user=<admin>` (26 vérifications). Navigateur (iPhone 13, cookies refusés) : vues, provenance, entrée de visite, durée au départ de la page, affichage et clic de la popup, vue de la fiche comptée par StoreLocatore une seule fois.
+
 ## Accessibilité
 
 Audit axe-core (ordinateur et mobile) : aucune erreur sur l'accueil, la carte, une catégorie, une fiche produit, les actualités et un article. Corrections de cette étape :

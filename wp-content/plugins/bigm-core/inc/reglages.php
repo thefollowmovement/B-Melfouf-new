@@ -136,6 +136,13 @@ function bigm_reglages_champs(): array {
 					'aide'   => 'Désactiver l’option LLMs.txt de l’extension Hostinger, qui écrit le même fichier.',
 					'defaut' => '1',
 				),
+				'audience'      => array(
+					'label'  => 'Mesure d’audience',
+					'type'   => 'case',
+					'case'   => 'Compter tous les visiteurs, sans cookie (anonyme, exemptée de consentement) : Réglages Big M → Audience',
+					'aide'   => 'Complète Google Analytics, qui ne compte que les visiteurs qui acceptent les cookies.',
+					'defaut' => '1',
+				),
 				'indexnow_actif' => array(
 					'label'  => 'IndexNow',
 					'type'   => 'case',

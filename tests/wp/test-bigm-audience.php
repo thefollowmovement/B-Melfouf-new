@@ -1,0 +1,119 @@
+<?php
+/**
+ * Test de la mesure d'audience sans cookie (bigm-core/inc/audience.php) :
+ *
+ *   wp eval-file tests/wp/test-bigm-audience.php --user=<administrateur>
+ *
+ * Écrit des lignes d'essai datées de 2001 et les efface à la fin.
+ *
+ * @package BigM\Tests
+ */
+
+if ( ! defined( 'WP_CLI' ) ) {
+	exit( "À lancer avec wp eval-file.\n" );
+}
+if ( ! function_exists( 'bigm_audience_enregistrer' ) ) {
+	WP_CLI::error( 'Il faut bigm-core 0.17 ou plus.' );
+}
+
+$echecs = 0;
+$ok     = static function ( bool $cond, string $quoi ) use ( &$echecs ): void {
+	if ( $cond ) {
+		WP_CLI::log( '  ok    ' . $quoi );
+	} else {
+		++$echecs;
+		WP_CLI::warning( 'ÉCHEC ' . $quoi );
+	}
+};
+
+global $wpdb;
+$t     = bigm_audience_tables();
+$jour  = '2001-03-14';
+$ts    = (int) ( new DateTimeImmutable( $jour . ' 15:30:00', wp_timezone() ) )->getTimestamp();
+$ua    = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1';
+$sel   = get_option( 'bigm_audience_sel' );
+$vider = static function () use ( $wpdb, $t ): void {
+	$wpdb->query( "DELETE FROM {$t['vues']} WHERE jour < '2002-01-01'" ); // phpcs:ignore WordPress.DB.PreparedSQL
+	$wpdb->query( "DELETE FROM {$t['pub']} WHERE jour < '2002-01-01'" ); // phpcs:ignore WordPress.DB.PreparedSQL
+};
+$vider();
+
+WP_CLI::log( 'Tables et réglage' );
+$ok( $t['vues'] === $wpdb->get_var( "SHOW TABLES LIKE '{$t['vues']}'" ) && $t['pub'] === $wpdb->get_var( "SHOW TABLES LIKE '{$t['pub']}'" ), 'tables créées' ); // phpcs:ignore WordPress.DB.PreparedSQL
+$ok( bigm_audience_active(), 'mesure active par défaut' );
+
+WP_CLI::log( 'Provenance et chemins' );
+$ok( 'google' === bigm_audience_source( 'https://www.google.fr/' ) && 'instagram' === bigm_audience_source( 'https://l.instagram.com/?u=x' ) && 'facebook' === bigm_audience_source( 'https://m.facebook.com/' ), 'moteurs et réseaux reconnus' );
+$ok( 'direct' === bigm_audience_source( '' ) && 'lemonde.fr' === bigm_audience_source( 'https://www.lemonde.fr/article' ) && 'newsletter' === bigm_audience_source( 'https://www.google.fr/', 'newsletter' ), 'accès direct, autre site, utm_source prioritaire' );
+$ok( '/carte/burgers/' === bigm_audience_chemin( '/carte/burgers/?x=1#top' ) && '/' === bigm_audience_chemin( '' ), 'chemin sans paramètres' );
+$ok( bigm_audience_robot( 'Googlebot/2.1' ) && bigm_audience_robot( 'Mozilla/5.0 Chrome-Lighthouse' ) && bigm_audience_robot( '' ) && ! bigm_audience_robot( $ua ), 'robots écartés' );
+
+WP_CLI::log( 'Vues' );
+$v1 = str_repeat( 'a', 16 );
+$ok( bigm_audience_enregistrer( array( 't' => 'vue', 'v' => $v1, 'p' => '/', 'ty' => 'accueil', 'r' => 'https://www.google.fr/', 'l' => 390 ), '203.0.113.5', $ua, $ts ), 'vue enregistrée' );
+$ligne = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$t['vues']} WHERE vue = %s", $v1 ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL
+$ok( $ligne && 'mobile' === $ligne['appareil'] && 'google' === $ligne['source'] && '1' === $ligne['entree'] && $jour === $ligne['jour'] && '15' === $ligne['heure'], 'appareil, provenance, entrée, jour et heure' );
+$ok( $ligne && 16 === strlen( $ligne['visiteur'] ) && ! str_contains( implode( '|', $ligne ), '203.0.113' ), 'adresse IP jamais gardée' );
+bigm_audience_enregistrer( array( 't' => 'vue', 'v' => str_repeat( 'b', 16 ), 'p' => '/carte/', 'ty' => 'carte', 'r' => home_url( '/' ), 'l' => 390 ), '203.0.113.5', $ua, $ts + 60 );
+bigm_audience_enregistrer( array( 't' => 'vue', 'v' => str_repeat( 'c', 16 ), 'p' => '/', 'ty' => 'accueil', 'r' => '', 'l' => 1440 ), '198.51.100.9', 'Mozilla/5.0 (Windows NT 10.0) Chrome/130', $ts + 120 );
+$ok( ! bigm_audience_enregistrer( array( 't' => 'vue', 'v' => str_repeat( 'd', 16 ), 'p' => '/' ), '203.0.113.5', 'Googlebot', $ts ), 'robot : rien' );
+$ok( ! bigm_audience_enregistrer( array( 't' => 'vue', 'v' => 'court', 'p' => '/' ), '203.0.113.5', $ua, $ts ), 'identifiant de vue invalide : rien' );
+$visiteurs = $wpdb->get_col( "SELECT visiteur FROM {$t['vues']} WHERE jour = '$jour' ORDER BY id" ); // phpcs:ignore WordPress.DB.PreparedSQL
+$ok( 3 === count( $visiteurs ) && $visiteurs[0] === $visiteurs[1] && $visiteurs[0] !== $visiteurs[2], 'même personne le même jour reconnue, une autre distincte' );
+$ok( '0' === $wpdb->get_var( "SELECT entree FROM {$t['vues']} WHERE vue = '" . str_repeat( 'b', 16 ) . "'" ), 'page suivante de la visite : pas une entrée' ); // phpcs:ignore WordPress.DB.PreparedSQL
+
+WP_CLI::log( 'Durée' );
+bigm_audience_enregistrer( array( 't' => 'fin', 'v' => $v1, 's' => 40 ), '203.0.113.5', $ua, $ts + 50 );
+bigm_audience_enregistrer( array( 't' => 'fin', 'v' => $v1, 's' => 25 ), '203.0.113.5', $ua, $ts + 60 );
+$ok( '40' === $wpdb->get_var( $wpdb->prepare( "SELECT duree FROM {$t['vues']} WHERE vue = %s", $v1 ) ), 'la plus longue durée gardée' ); // phpcs:ignore WordPress.DB.PreparedSQL
+bigm_audience_enregistrer( array( 't' => 'fin', 'v' => $v1, 's' => 99999 ), '203.0.113.5', $ua, $ts + 70 );
+$ok( '1800' === $wpdb->get_var( $wpdb->prepare( "SELECT duree FROM {$t['vues']} WHERE vue = %s", $v1 ) ), 'durée plafonnée à 30 min' ); // phpcs:ignore WordPress.DB.PreparedSQL
+
+WP_CLI::log( 'Emplacements' );
+bigm_audience_enregistrer( array( 't' => 'affichage', 'e' => array( 'Slider Accueil · Deliveroo', 'Slider Accueil · Deliveroo', 'Popup accueil · Fuze Tea' ) ), '203.0.113.5', $ua, $ts );
+bigm_audience_enregistrer( array( 't' => 'affichage', 'e' => array( 'Slider Accueil · Deliveroo' ) ), '198.51.100.9', $ua, $ts );
+bigm_audience_enregistrer( array( 't' => 'clic', 'e' => array( 'Slider Accueil · Deliveroo' ) ), '198.51.100.9', $ua, $ts );
+$pub = $wpdb->get_row( "SELECT affichages, clics FROM {$t['pub']} WHERE jour = '$jour' AND emplacement = 'Slider Accueil · Deliveroo'", ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL
+$ok( $pub && '2' === $pub['affichages'] && '1' === $pub['clics'], 'affichages (un par page) et clics comptés' );
+
+WP_CLI::log( 'Chiffres' );
+$s = bigm_audience_stats( $jour, $jour );
+$ok( 3 === $s['vues'] && 2 === $s['visites'] && 2 === $s['visiteurs'] && 1.5 === (float) $s['pages_par_visite'], 'vues, visites, visiteurs, pages par visite' );
+$ok( 900 === $s['duree_visite'] && 1800 === $s['duree_page'], 'temps par visite et par page' );
+$src = array_column( $s['sources'], 'visites', 'source' );
+$ok( '1' === (string) ( $src['google'] ?? '' ) && '1' === (string) ( $src['direct'] ?? '' ), 'provenances des visites (Google, accès direct)' );
+$ok( '/' === $s['pages'][0]['chemin'] && '2' === (string) $s['pages'][0]['vues'], 'pages les plus vues' );
+$ok( 'Slider Accueil · Deliveroo' === $s['emplacements'][0]['emplacement'], 'emplacements dans les chiffres' );
+
+WP_CLI::log( 'API' );
+wp_set_current_user( 0 );
+$ok( in_array( rest_do_request( new WP_REST_Request( 'GET', '/bigm/v1/audience/stats' ) )->get_status(), array( 401, 403 ), true ), 'chiffres fermés aux visiteurs' );
+$req = new WP_REST_Request( 'POST', '/bigm/v1/audience' );
+$req->set_body( wp_json_encode( array( 't' => 'bidon' ) ) );
+$ok( 204 === rest_do_request( $req )->get_status(), 'POST public : 204 sans rien renvoyer' );
+wp_set_current_user( (int) get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) )[0] );
+$req = new WP_REST_Request( 'GET', '/bigm/v1/audience/stats' );
+$req->set_param( 'debut', $jour );
+$req->set_param( 'fin', $jour );
+$rep = rest_do_request( $req );
+$ok( 200 === $rep->get_status() && 3 === $rep->get_data()['vues'], 'chiffres d’une période pour un administrateur' );
+
+WP_CLI::log( 'Sel du jour' );
+$h1 = bigm_audience_visiteur( '2001-03-14', '203.0.113.5', $ua );
+$h2 = bigm_audience_visiteur( '2001-03-15', '203.0.113.5', $ua );
+$ok( $h1 !== $h2 && '2001-03-15' === get_option( 'bigm_audience_sel' )['jour'], 'nouveau sel chaque jour : visiteur non reconnu le lendemain' );
+
+WP_CLI::log( 'Ménage' );
+bigm_audience_menage();
+$ok( '0' === $wpdb->get_var( "SELECT COUNT(*) FROM {$t['vues']} WHERE jour < '2002-01-01'" ), 'données de plus de 13 mois effacées' ); // phpcs:ignore WordPress.DB.PreparedSQL
+
+$vider();
+if ( is_array( $sel ) ) {
+	update_option( 'bigm_audience_sel', $sel, true );
+} else {
+	delete_option( 'bigm_audience_sel' );
+}
+if ( $echecs ) {
+	WP_CLI::error( "$echecs vérification(s) en échec." );
+}
+WP_CLI::success( 'Audience : toutes les vérifications passent.' );

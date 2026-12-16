@@ -10,7 +10,7 @@ Bandeau de consentement conforme au RGPD et aux lignes directrices de la CNIL. C
 | Mesure d'audience | Google Analytics 4 (`G-4689YBK4SD`, posé par Site Kit) : cookies `_ga`, `_ga_*`, 13 mois au plus sans prolongation (`cookie_expires`, `cookie_update: false`, en tête de page et par le filtre `googlesitekit_gtag_opt` de Site Kit ; par défaut Google garde 2 ans et prolonge à chaque visite) | script en attente, rien n'est chargé ; mode de consentement Google « refusé » |
 | Contenus d'autres sites | Vidéos et publications intégrées (aucune le 9 novembre ; bigm-core passe déjà YouTube en `youtube-nocookie.com`) | encart « Afficher le contenu » |
 
-Sans cookie, donc sans accord : carte OpenStreetMap et Leaflet (unpkg) de la page Restaurants, photos des avis Google (googleusercontent), polices auto-hébergées, liens vers Uber Eats, Deliveroo et les réseaux sociaux. À revoir à chaque nouveau service : pixel publicitaire (Meta, TikTok, Snapchat), chat, carte Google Maps, reCAPTCHA…
+Sans cookie, donc sans accord : **mesure d'audience du site** (bigm-core 0.17, `docs/seo.md` → « Mesure d'audience sans cookie », exemptée de consentement : rien dans le navigateur, sauf le choix de s'y opposer, `bigm_audience_non`, posé seulement par le bouton `[bigm_audience_opposition]`), carte OpenStreetMap et Leaflet (unpkg) de la page Restaurants, photos des avis Google (googleusercontent), polices auto-hébergées, liens vers Uber Eats, Deliveroo et les réseaux sociaux. À revoir à chaque nouveau service : pixel publicitaire (Meta, TikTok, Snapchat), chat, carte Google Maps, reCAPTCHA…
 
 ## Règles CNIL suivies
 

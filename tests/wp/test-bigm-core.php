@@ -230,6 +230,8 @@ $ok( array( 'Toujours visible', 'Vidéo' ) === wp_list_pluck( $actives, 'alt' ),
 $ok( 'Programmée' === ( bigm_slides_actives( $slider, '2099-06-01 12:00' )[1]['alt'] ?? '' ), 'la slide programmée apparaît à sa date' );
 $ok( '2099-01-01 00:00' === $enregistrees[1]['debut'], 'date enregistrée à l’heure du site' );
 $ok( '' === $actives[1]['lien'], 'lien javascript: refusé' );
+$rendu = bigm_rendu_slider( array( 'slider_id' => $slider ) );
+$ok( str_contains( $rendu, 'data-bigm-pub="Slider (test) · Toujours visible"' ) && 2 === substr_count( $rendu, 'data-bigm-pub=' ), 'chaque slide est un emplacement mesuré (affichages, clics)' );
 $ok( '50% 40%' === $actives[0]['cadrage'] && '50% 50%' === $actives[1]['cadrage'], 'cadrage gardé, ou 50% 50% par défaut' );
 $ok( str_ends_with( $actives[1]['webm'], 'test-tile.webm' ) && str_ends_with( $actives[1]['poster'], 'test-poster.jpg' ), 'vidéo : WebM et image d’aperçu' );
 

@@ -172,7 +172,9 @@ function bigm_rendu_slider( array $a ): string {
 	$sizes = $hero ? '(max-width: 760px) 88vw, min(1040px, 84vw)' : '(max-width: 760px) 90vw, min(1176px, 90vw)';
 	$track = '';
 	foreach ( $slides as $i => $slide ) {
-		$track .= '<div class="hs__slide"><a' . ( $slide['lien'] ? ' href="' . esc_url( $slide['lien'] ) . '"' : '' ) . ' draggable="false">' . bigm_rendu_slide_media( $slide, 0 === $i, $sizes ) . '</a></div>';
+		// Emplacement mesuré (affichages, clics) : « Slider Accueil · texte de la slide » (inc/audience.php).
+		$pub    = trim( get_the_title( (int) $a['slider_id'] ) . ' · ' . ( '' !== (string) $slide['alt'] ? (string) $slide['alt'] : 'slide ' . ( $i + 1 ) ) );
+		$track .= '<div class="hs__slide" data-bigm-pub="' . esc_attr( mb_substr( $pub, 0, 120 ) ) . '"><a' . ( $slide['lien'] ? ' href="' . esc_url( $slide['lien'] ) . '"' : '' ) . ' draggable="false">' . bigm_rendu_slide_media( $slide, 0 === $i, $sizes ) . '</a></div>';
 	}
 	$html = '<div class="hs' . ( $hero ? '' : ' hs--banner' ) . '" data-hs data-interval="' . ( $hero ? 6000 : 5000 ) . '" aria-roledescription="carrousel" aria-label="' . esc_attr( (string) $a['libelle'] ) . '">'
 		. '<div class="hs__viewport"><div class="hs__track">' . $track . '</div>'
