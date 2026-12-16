@@ -85,6 +85,32 @@ $ok( '1' === (string) ( $src['google'] ?? '' ) && '1' === (string) ( $src['direc
 $ok( '/' === $s['pages'][0]['chemin'] && '2' === (string) $s['pages'][0]['vues'], 'pages les plus vues' );
 $ok( 'Slider Accueil · Deliveroo' === $s['emplacements'][0]['emplacement'], 'emplacements dans les chiffres' );
 
+WP_CLI::log( 'Restaurants' );
+$resto = wp_insert_post( array( 'post_type' => 'tfmsl_store', 'post_status' => 'publish', 'post_title' => 'Resto audience test' ) );
+bigm_audience_enregistrer( array( 't' => 'vue', 'v' => str_repeat( 'e', 16 ), 'p' => '/restaurants/test/', 'ty' => 'restaurant', 'o' => $resto, 'r' => 'https://www.instagram.com/', 'l' => 390 ), '203.0.113.5', $ua, $ts );
+bigm_audience_enregistrer( array( 't' => 'fin', 'v' => str_repeat( 'e', 16 ), 's' => 30 ), '203.0.113.5', $ua, $ts + 30 );
+$events = $wpdb->prefix . 'tfmsl_events';
+$avec_sl = $events === $wpdb->get_var( "SHOW TABLES LIKE '$events'" ); // phpcs:ignore WordPress.DB.PreparedSQL
+if ( $avec_sl ) {
+	foreach ( array( 'pageview', 'pageview', 'click_order' ) as $type ) {
+		$wpdb->insert( $events, array( 'post_id' => $resto, 'event_type' => $type, 'created_at' => $jour . ' 15:31:00', 'ip_hash' => '' ) );
+	}
+}
+$r = bigm_audience_restaurants( $jour, $jour )[ $resto ] ?? array();
+$ok( 1 === ( $r['visiteurs'] ?? 0 ) && 30 === ( $r['duree'] ?? 0 ) && array( 'instagram' => 1 ) === ( $r['sources'] ?? array() ), 'restaurant : visiteurs, temps et provenance de la fiche' );
+if ( $avec_sl ) {
+	$ok( 2 === $r['fiche'] && 1 === $r['commande'] && 1 === $r['actions'], 'restaurant : vues et clics de StoreLocatore' );
+	$wpdb->query( $wpdb->prepare( "DELETE FROM $events WHERE post_id = %d", $resto ) ); // phpcs:ignore WordPress.DB.PreparedSQL
+}
+$ok( 1 === count( bigm_audience_restaurants( $jour, $jour, $resto ) ), 'un seul restaurant' );
+$cols = apply_filters( 'tfmsl_dashboard_store_columns', array(), 3650, array( $resto ) );
+$ok( isset( $cols['bigm_visiteurs']['values'], $cols['bigm_temps'] ), 'tableau de bord de StoreLocatore : colonnes Visiteurs et Temps moyen' );
+$pan = apply_filters( 'tfmsl_dashboard_panels', array(), 30, 0 );
+$ok( 1 === count( $pan ) && 4 === count( $pan[0]['kpis'] ) && str_contains( $pan[0]['link']['url'], 'bigm-audience' ), 'tableau de bord de StoreLocatore : encart Audience du site' );
+$pan = apply_filters( 'tfmsl_dashboard_panels', array(), 30, $resto );
+$ok( 1 === count( $pan ) && str_contains( $pan[0]['title'], 'fiche' ), 'tableau de bord filtré sur un restaurant : audience de la fiche' );
+wp_delete_post( $resto, true );
+
 WP_CLI::log( 'API' );
 wp_set_current_user( 0 );
 $ok( in_array( rest_do_request( new WP_REST_Request( 'GET', '/bigm/v1/audience/stats' ) )->get_status(), array( 401, 403 ), true ), 'chiffres fermés aux visiteurs' );
@@ -96,7 +122,7 @@ $req = new WP_REST_Request( 'GET', '/bigm/v1/audience/stats' );
 $req->set_param( 'debut', $jour );
 $req->set_param( 'fin', $jour );
 $rep = rest_do_request( $req );
-$ok( 200 === $rep->get_status() && 3 === $rep->get_data()['vues'], 'chiffres d’une période pour un administrateur' );
+$ok( 200 === $rep->get_status() && 4 === $rep->get_data()['vues'], 'chiffres d’une période pour un administrateur' );
 
 WP_CLI::log( 'Sel du jour' );
 $h1 = bigm_audience_visiteur( '2001-03-14', '203.0.113.5', $ua );

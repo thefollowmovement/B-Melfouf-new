@@ -390,6 +390,132 @@ function bigm_audience_stats( string $debut, string $fin ): array {
 	);
 }
 
+/**
+ * Chiffres par restaurant : audience de la fiche (visiteurs, temps, provenance : mesure sans
+ * cookie) et actions comptées par StoreLocatore (vues, itinéraires, appels, commandes).
+ *
+ * @param string $debut AAAA-MM-JJ.
+ * @param string $fin   AAAA-MM-JJ.
+ * @param int    $seul  Un seul restaurant (0 : tous).
+ * @return array<int, array<string, mixed>> Par identifiant de fiche, trié par vues.
+ */
+function bigm_audience_restaurants( string $debut, string $fin, int $seul = 0 ): array {
+	global $wpdb;
+	$t     = bigm_audience_tables();
+	$w     = $wpdb->prepare( 'jour BETWEEN %s AND %s AND type_page = %s', $debut, $fin, 'restaurant' ) . ( $seul ? $wpdb->prepare( ' AND objet = %d', $seul ) : '' );
+	$out   = array();
+	$ligne = static fn(): array => array( 'vues' => 0, 'visiteurs' => 0, 'duree' => 0, 'sources' => array(), 'fiche' => 0, 'itineraire' => 0, 'appel' => 0, 'commande' => 0 );
+	// phpcs:disable WordPress.DB.PreparedSQL
+	foreach ( $wpdb->get_results( "SELECT objet, COUNT(*) AS vues, COUNT(DISTINCT CONCAT(jour, visiteur)) AS visiteurs, ROUND(AVG(NULLIF(duree, 0))) AS duree FROM {$t['vues']} WHERE $w AND objet > 0 GROUP BY objet", ARRAY_A ) as $r ) {
+		$out[ (int) $r['objet'] ] = array_merge( $ligne(), array( 'vues' => (int) $r['vues'], 'visiteurs' => (int) $r['visiteurs'], 'duree' => (int) $r['duree'] ) );
+	}
+	foreach ( $wpdb->get_results( "SELECT objet, source, COUNT(*) AS n FROM {$t['vues']} WHERE $w AND objet > 0 AND entree = 1 GROUP BY objet, source ORDER BY n DESC", ARRAY_A ) as $r ) {
+		$out[ (int) $r['objet'] ]['sources'][ $r['source'] ] = (int) $r['n'];
+	}
+	$events = $wpdb->prefix . 'tfmsl_events';
+	if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $events ) ) === $events ) {
+		$types = array( 'pageview' => 'fiche', 'click_directions' => 'itineraire', 'click_phone' => 'appel', 'click_order' => 'commande' );
+		$sql   = $wpdb->prepare( "SELECT post_id, event_type, COUNT(*) AS n FROM $events WHERE created_at BETWEEN %s AND %s AND event_type IN ('pageview','click_directions','click_phone','click_order')", $debut . ' 00:00:00', $fin . ' 23:59:59' ) . ( $seul ? $wpdb->prepare( ' AND post_id = %d', $seul ) : '' ) . ' GROUP BY post_id, event_type';
+		foreach ( $wpdb->get_results( $sql, ARRAY_A ) as $r ) {
+			$id = (int) $r['post_id'];
+			if ( $id && 'tfmsl_store' === get_post_type( $id ) ) {
+				$out[ $id ]                          = $out[ $id ] ?? $ligne();
+				$out[ $id ][ $types[ $r['event_type'] ] ] = (int) $r['n'];
+			}
+		}
+	}
+	// phpcs:enable
+	foreach ( $out as $id => $r ) {
+		$out[ $id ]['actions'] = $r['itineraire'] + $r['appel'] + $r['commande'];
+	}
+	uasort( $out, static fn( $a, $b ) => max( $b['vues'], $b['fiche'] ) <=> max( $a['vues'], $a['fiche'] ) );
+	return $out;
+}
+
+/**
+ * Nom lisible d'une provenance.
+ *
+ * @param string $source Source enregistrée.
+ */
+function bigm_audience_nom_source( string $source ): string {
+	$noms = array( 'direct' => 'Accès direct', 'google' => 'Google', 'instagram' => 'Instagram', 'facebook' => 'Facebook', 'tiktok' => 'TikTok', 'snapchat' => 'Snapchat', 'youtube' => 'YouTube', 'x' => 'X', 'ubereats' => 'Uber Eats', 'deliveroo' => 'Deliveroo', 'bing' => 'Bing', 'chatgpt' => 'ChatGPT' );
+	return $noms[ $source ] ?? $source;
+}
+
+/*
+ * Tableau de bord de StoreLocatore (2.22 ou plus) : l'audience du site et de chaque fiche, en
+ * plus des chiffres du plugin.
+ */
+add_filter(
+	'tfmsl_dashboard_panels',
+	static function ( array $panneaux, $jours, $boutique ): array {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return $panneaux;
+		}
+		list( $debut, $fin ) = bigm_audience_periode( (int) $jours );
+		$lien = array( 'url' => admin_url( 'admin.php?page=bigm-audience&jours=' . (int) $jours ), 'label' => 'Tout le détail' );
+		if ( $boutique ) {
+			$r = bigm_audience_restaurants( $debut, $fin, (int) $boutique )[ (int) $boutique ] ?? array( 'vues' => 0, 'visiteurs' => 0, 'duree' => 0, 'sources' => array() );
+			arsort( $r['sources'] );
+			$tot = array_sum( $r['sources'] );
+			$panneaux[] = array(
+				'title' => '👥 Audience de la fiche (tous les visiteurs)',
+				'hint'  => 'Mesure sans cookie du site : visiteurs qui acceptent ou refusent les cookies.',
+				'kpis'  => array(
+					array( 'label' => 'Visiteurs', 'value' => bigm_audience_nombre( $r['visiteurs'] ?? 0 ), 'foot' => bigm_audience_nombre( $r['vues'] ?? 0 ) . ' pages vues' ),
+					array( 'label' => 'Temps moyen sur la fiche', 'value' => ! empty( $r['duree'] ) ? bigm_audience_duree( (int) $r['duree'] ) : '—' ),
+					array( 'label' => 'Arrivés directement sur la fiche', 'value' => bigm_audience_nombre( $tot ), 'foot' => $tot && $r['sources'] ? 'Surtout ' . bigm_audience_nom_source( (string) array_key_first( $r['sources'] ) ) : '' ),
+				),
+				'rows'  => array_map( static fn( $s, $n ) => array( 'label' => bigm_audience_nom_source( (string) $s ), 'value' => bigm_audience_nombre( $n ) ), array_keys( array_slice( $r['sources'] ?? array(), 0, 5, true ) ), array_slice( $r['sources'] ?? array(), 0, 5, true ) ),
+				'link'  => $lien,
+			);
+			return $panneaux;
+		}
+		$s     = bigm_audience_stats( $debut, $fin );
+		$fiche = 0;
+		foreach ( $s['types'] as $ty ) {
+			$fiche += 'restaurant' === $ty['type_page'] ? (int) $ty['vues'] : 0;
+		}
+		$panneaux[] = array(
+			'title' => '👥 Audience du site (tous les visiteurs)',
+			'hint'  => 'Mesure sans cookie : visiteurs qui acceptent ou refusent les cookies (Google Analytics ne compte que les premiers).',
+			'kpis'  => array(
+				array( 'label' => 'Visiteurs', 'value' => bigm_audience_nombre( $s['visiteurs'] ), 'foot' => bigm_audience_nombre( $s['visiteurs_jour'] ) . ' par jour' ),
+				array( 'label' => 'Pages vues', 'value' => bigm_audience_nombre( $s['vues'] ), 'foot' => bigm_audience_nombre( $s['pages_par_visite'] ) . ' par visite' ),
+				array( 'label' => 'Temps par visite', 'value' => bigm_audience_duree( $s['duree_visite'] ) ),
+				array( 'label' => 'Pages des restaurants', 'value' => bigm_audience_nombre( $fiche ), 'foot' => $s['vues'] ? round( 100 * $fiche / $s['vues'] ) . ' % des pages vues' : '' ),
+			),
+			'link'  => $lien,
+		);
+		return $panneaux;
+	},
+	10,
+	3
+);
+add_filter(
+	'tfmsl_dashboard_store_columns',
+	static function ( array $colonnes, $jours ): array {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return $colonnes;
+		}
+		list( $debut, $fin ) = bigm_audience_periode( (int) $jours );
+		$r = bigm_audience_restaurants( $debut, $fin );
+		$colonnes['bigm_visiteurs'] = array(
+			'label'  => 'Visiteurs',
+			'title'  => 'Personnes différentes sur la fiche, cookies acceptés ou refusés (mesure du site)',
+			'values' => array_map( static fn( $l ) => bigm_audience_nombre( $l['visiteurs'] ), $r ),
+		);
+		$colonnes['bigm_temps'] = array(
+			'label'  => 'Temps moyen',
+			'title'  => 'Temps moyen passé sur la fiche',
+			'values' => array_map( static fn( $l ) => $l['duree'] ? bigm_audience_duree( (int) $l['duree'] ) : '—', $r ),
+		);
+		return $colonnes;
+	},
+	10,
+	2
+);
+
 /*
  * Script de comptage, sur toutes les pages publiques. Jamais pour un compte connecté qui peut
  * modifier le contenu (l'équipe ne gonfle pas les chiffres), ni dans les aperçus.
@@ -572,8 +698,26 @@ function bigm_audience_page(): void {
 		array_map( static fn( $r ) => array( $r['emplacement'], bigm_audience_nombre( $r['affichages'] ), bigm_audience_nombre( $r['clics'] ), $r['affichages'] ? round( 100 * $r['clics'] / $r['affichages'], 1 ) . ' %' : '—' ), $s['emplacements'] )
 	);
 	echo '</div>';
+	$noms = array();
+	$rest = bigm_audience_restaurants( $debut, $fin );
+	foreach ( array_keys( $rest ) as $id ) {
+		$noms[ $id ] = get_the_title( $id );
+	}
+	$tableau(
+		'Restaurants',
+		array( 'Restaurant', 'Visiteurs', 'Vues de la fiche', 'Temps moyen', 'Itinéraire', 'Appeler', 'Commander', 'Taux d’action', 'Provenance principale' ),
+		array_map(
+			static function ( $id, $r ) use ( $noms ) {
+				$vues = max( $r['fiche'], $r['vues'] );
+				arsort( $r['sources'] );
+				return array( $noms[ $id ] ?: '#' . $id, bigm_audience_nombre( $r['visiteurs'] ), bigm_audience_nombre( $vues ), $r['duree'] ? bigm_audience_duree( (int) $r['duree'] ) : '—', bigm_audience_nombre( $r['itineraire'] ), bigm_audience_nombre( $r['appel'] ), bigm_audience_nombre( $r['commande'] ), $vues ? round( 100 * $r['actions'] / $vues, 1 ) . ' %' : '—', $r['sources'] ? bigm_audience_nom_source( (string) array_key_first( $r['sources'] ) ) : '—' );
+			},
+			array_keys( $rest ),
+			$rest
+		)
+	);
 	$tableau( 'Pages les plus vues', array( 'Page', 'Pages vues', 'Visiteurs', 'Temps moyen' ), array_map( static fn( $r ) => array( $r['chemin'], bigm_audience_nombre( $r['vues'] ), bigm_audience_nombre( $r['visiteurs'] ), $r['duree'] ? bigm_audience_duree( (int) $r['duree'] ) : '—' ), $s['pages'] ) );
-	echo '<p class="description">Emplacements : chaque bannière des sliders est comptée (affichée à l’écran, cliquée). Pour un autre emplacement, ajouter l’attribut <code>data-bigm-pub="Nom de l’emplacement"</code> sur le lien ou le bloc. Données gardées 13 mois. Le réglage « Mesure d’audience » de Réglages Big M l’arrête. Pour la politique de confidentialité : code court <code>[bigm_audience_opposition]</code> (bouton « Ne plus être compté »).</p>';
+	echo '<p class="description">Restaurants : visiteurs, temps et provenance viennent de la mesure sans cookie du site ; vues de la fiche et clics (Itinéraire, Appeler, Commander) viennent de StoreLocatore (comptés pour tous les visiteurs aussi). Taux d’action = clics ÷ vues de la fiche. Les mêmes chiffres sont dans Restaurants → Tableau de bord. Emplacements : chaque bannière des sliders est comptée (affichée à l’écran, cliquée). Pour un autre emplacement, ajouter l’attribut <code>data-bigm-pub="Nom de l’emplacement"</code> sur le lien ou le bloc. Données gardées 13 mois. Le réglage « Mesure d’audience » de Réglages Big M l’arrête. Pour la politique de confidentialité : code court <code>[bigm_audience_opposition]</code> (bouton « Ne plus être compté »).</p>';
 	echo '</div>';
 	echo '<style>.bigm-aud-cartes{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:16px 0 6px}.bigm-aud-carte{background:#fff;border:1px solid #dcdcde;border-radius:10px;padding:14px 16px;display:grid;gap:4px}.bigm-aud-carte span{color:#50575e}.bigm-aud-carte strong{font-size:28px;line-height:1.1}.bigm-aud-carte small{color:#50575e}.bigm-aud-graphe{width:100%;max-width:960px;height:160px;background:#fff;border:1px solid #dcdcde;border-radius:10px}.bigm-aud-graphe rect{fill:#c8400a}.bigm-aud-grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:0 24px}.bigm-aud-bloc{min-width:0}</style>';
 }
@@ -604,6 +748,11 @@ add_action(
 		fputcsv( $f, array( 'Jour', 'Visiteurs', 'Visites', 'Pages vues' ), ';' );
 		foreach ( $s['par_jour'] as $r ) {
 			fputcsv( $f, array( $r['jour'], $r['visiteurs'], $r['visites'], $r['vues'] ), ';' );
+		}
+		fputcsv( $f, array(), ';' );
+		fputcsv( $f, array( 'Restaurant', 'Visiteurs', 'Vues de la fiche', 'Temps moyen (s)', 'Itinéraire', 'Appeler', 'Commander' ), ';' );
+		foreach ( bigm_audience_restaurants( $debut, $fin ) as $id => $r ) {
+			fputcsv( $f, array( get_the_title( $id ), $r['visiteurs'], max( $r['fiche'], $r['vues'] ), $r['duree'], $r['itineraire'], $r['appel'], $r['commande'] ), ';' );
 		}
 		foreach ( array( 'appareils' => array( 'appareil', 'visiteurs', 'vues' ), 'sources' => array( 'source', 'visites' ), 'pages' => array( 'chemin', 'vues', 'visiteurs', 'duree' ), 'emplacements' => array( 'emplacement', 'affichages', 'clics' ) ) as $bloc => $cols ) {
 			fputcsv( $f, array(), ';' );
