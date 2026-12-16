@@ -1,0 +1,115 @@
+# Statistiques bigm-burger.fr — 12 derniers mois (Site Kit)
+
+**Période :** 16/12/2025 → 15/12/2026 (365 jours)
+**Source :** Google Site Kit (WordPress), modules Google Analytics 4 (`G-4689YBK4SD`) et Search Console, lus via le partage du tableau de bord.
+**Extraction :** 16/12/2026
+
+> Usage : base chiffrée du document partenaires (emplacements publicitaires).
+> Les chiffres par emplacement restent à associer une fois la liste des emplacements fournie.
+
+---
+
+## 1. Chiffres clés
+
+| Indicateur | 12 mois | Moyenne mensuelle |
+|---|---:|---:|
+| Visiteurs uniques (utilisateurs) | **347 545** | ≈ 28 960 |
+| Sessions (visites) | **414 871** | ≈ 34 570 |
+| Pages vues | **746 245** | ≈ 62 190 |
+| Pages vues par session | 1,80 | — |
+| Durée moyenne d'une session | 1 min 16 s | — |
+| Taux d'engagement | 43,5 % | — |
+| Sessions engagées | 180 428 | ≈ 15 040 |
+
+La moyenne mensuelle des visiteurs est une moyenne arithmétique (total ÷ 12). Un même visiteur venu plusieurs mois n'est compté qu'une fois dans le total annuel.
+
+## 2. Évolution mois par mois
+
+| Mois | Visiteurs | Sessions | Pages vues |
+|---|---:|---:|---:|
+| Déc. 2025 (16–31) | 19 614 | 22 545 | 43 028 |
+| Janv. 2026 | 30 733 | 38 900 | 78 979 |
+| Févr. 2026 | 19 574 | 24 640 | 49 983 |
+| Mars 2026 | 46 073 | 53 025 | 81 472 |
+| Avr. 2026 | 42 876 | 49 916 | 75 259 |
+| Mai 2026 | 28 434 | 33 319 | 57 763 |
+| Juin 2026 | 34 305 | 38 447 | 59 304 |
+| **Juil. 2026** | **61 585** | **64 407** | **88 562** |
+| Août 2026 | 17 637 | 21 205 | 40 123 |
+| Sept. 2026 | 26 313 | 30 582 | 51 638 |
+| Oct. 2026 | 18 094 | 22 476 | 43 924 |
+| Nov. 2026 | 10 606 | 14 338 | 48 847 |
+| Déc. 2026 (1–15) | 4 869 | 6 728 | 27 363 |
+
+Les pics de mars-avril et de juillet coïncident avec des hausses du trafic issu des réseaux sociaux payants (voir §4).
+
+## 3. Audience
+
+**Appareils (sessions)**
+| Appareil | Sessions | Part |
+|---|---:|---:|
+| Mobile | 384 442 | 93,1 % |
+| Ordinateur | 26 657 | 6,5 % |
+| Tablette | 1 620 | 0,4 % |
+
+**Pays (visiteurs)** : France 324 233 (93,3 %), Sénégal 9 032, États-Unis 2 244, Suisse 1 581, Allemagne 1 242, Pays-Bas 987, Belgique 811, Maroc 753, Canada 750.
+
+**Villes (visiteurs)** : Paris 82 056 · Lyon 24 910 · Grenoble 11 399 · Toulouse 11 034 · Marseille 9 358 · Dakar 7 632 · Montpellier 5 682 · Nice 5 656 · Saint-Étienne 5 074 · Bordeaux 3 962 · Strasbourg 3 433 · Caen 2 658 · Rouen 2 548 · Angers 2 545.
+(66 952 visiteurs sans ville identifiée.)
+
+**Nouveaux / connus** : 344 949 nouveaux visiteurs, 34 674 visiteurs revenus (≈ 10 %). Les deux catégories se recoupent sur la période, d'où un total supérieur au nombre de visiteurs uniques.
+
+## 4. Sources de trafic (sessions)
+
+| Canal | Sessions | Part |
+|---|---:|---:|
+| Recherche Google naturelle | 219 281 | 52,9 % |
+| Réseaux sociaux payants | 150 352 | 36,2 % |
+| Accès direct | 34 897 | 8,4 % |
+| Réseaux sociaux (naturel) | 9 098 | 2,2 % |
+| Sites référents | 1 565 | 0,4 % |
+| Assistants IA | 592 | 0,1 % |
+| Autres (recherche payante, non attribué…) | 904 | 0,2 % |
+
+## 5. Pages les plus vues
+
+| Page | Pages vues | Visiteurs | Durée moy. session |
+|---|---:|---:|---:|
+| Accueil `/` | 361 751 | 218 069 | 69 s |
+| `/nos-restaurants/` | 122 682 | 102 487 | 33 s |
+| `/menu-test/` | 34 450 | 21 668 | 57 s |
+| `/contact/` | 10 977 | 7 113 | 90 s |
+| `/carte/` | 10 711 | 5 340 | 36 s |
+| `/app/` | 10 630 | 8 392 | 70 s |
+| `/news/` | 10 584 | 9 238 | 32 s |
+| `/devenir-franchise/` | 8 505 | 6 798 | 69 s |
+| `/carte/menus/` | 8 414 | 4 444 | 104 s |
+| `/concours/` | 5 002 | 4 226 | 41 s |
+| `/presse/` | 3 277 | 2 837 | 29 s |
+| `/carte/box/` | 3 149 | 1 839 | 37 s |
+| `/carte/nouveautes/` | 2 310 | 1 546 | 38 s |
+| `/carte/burgers/` | 2 147 | 1 322 | 77 s |
+
+**Pages restaurants (`/boutique/…`) les plus vues** : Nanterre 8 946 · Saint-Chamond 8 313 · Angers 8 272 · Annemasse 6 749 · Toulouse Purpan 6 245 · Bourg-en-Bresse 6 151 · Rouen 5 601 · Poitiers 4 490 · Bourgoin-Jallieu 4 206 · Mondeville 4 073 · Argenteuil 3 332 · Rosny 2 2 874 · Caen 2 861 · Aulnay (O'Parinor) 2 357 · Compiègne 2 328 · Metz 2 141 · Joué-lès-Tours 2 066 · Le Creusot 1 864 · Montpellier Nord 1 667 · Ferney-Voltaire 1 611 · Boissy-Saint-Léger 1 571 · Nevers 1 484 · Saumur 1 481.
+(754 pages distinctes au total ; les 40 premières sont listées ici.)
+
+## 6. Visibilité dans Google (Search Console)
+
+| Indicateur | 12 mois |
+|---|---:|
+| Clics depuis Google | **232 222** |
+| Impressions dans les résultats | **8 064 986** |
+| Taux de clic moyen | 2,9 % |
+| Position moyenne | 6,0 |
+
+**Recherches principales (clics)** : « big m » 74 295 · « big m menu » 7 163 · « bigm » 4 325 · « big m nevers » 3 825 · « big m montluel » 3 531 · « big m annemasse » 2 666 · « big m saint chamond » 2 553 · « big m mondeville » 2 421 · « big m thionville » 2 365 · « big m caen » 2 252.
+
+---
+
+## Points d'attention avant diffusion aux partenaires
+
+1. **Trafic payant.** Environ 36 % des sessions viennent de campagnes payantes sur les réseaux sociaux. Les mois forts (mars-avril, juillet) en dépendent. Les chiffres annuels ne reflètent donc pas uniquement l'audience naturelle.
+2. **Anomalie en novembre-décembre 2026.** Le nombre de pages vues par session passe de 1,4–2,0 à 3,4 (novembre) puis 4,1 (décembre), alors que les visites baissent. Causes possibles : robots, double déclenchement du suivi, changement de site. À vérifier avant de citer ces deux mois.
+3. **`/menu-test/`** est la 3ᵉ page la plus vue. Son nom laisse penser à une page de test restée en ligne, à confirmer avant de la présenter comme emplacement.
+4. **Données non disponibles en mode partagé** : âge, sexe et nouveaux utilisateurs GA4 (métrique `newUsers`). Site Kit ne les expose pas via le partage du tableau de bord. Pour les obtenir, il faut un export depuis Google Analytics par le compte propriétaire.
+5. **Comptes administrateurs exclus** du suivi (option Site Kit « utilisateurs connectés »), ce qui est normal.
