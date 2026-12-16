@@ -42,6 +42,27 @@ La moyenne mensuelle des visiteurs est une moyenne arithmétique (total ÷ 12). 
 | Déc. 2026 (1–15) | 4 869 | 6 728 | 27 363 |
 
 Les pics de mars-avril et de juillet coïncident avec des hausses du trafic issu des réseaux sociaux payants (voir §4).
+Le nouveau site est en ligne depuis le 10 novembre 2026 : voir §2 bis pour son effet.
+
+## 2 bis. Le nouveau site (depuis le 10 novembre 2026)
+
+Comparaison de deux périodes de 5 semaines, sans campagne payante significative dans l'une ou l'autre (moins de 3 % des visites) :
+**avant** = 05/10 → 08/11/2026 (ancien site) · **après** = 10/11 → 14/12/2026 (nouveau site).
+
+| Indicateur | Ancien site | Nouveau site | Évolution |
+|---|---:|---:|---:|
+| Pages vues | 48 939 | **62 020** | **+27 %** |
+| Pages vues par visite | 1,98 | **4,16** | **× 2,1** |
+| Durée moyenne d'une visite | 1 min 43 s | **3 min 07 s** | **+81 %** |
+| Taux d'engagement | 61,8 % | **66,0 %** | +4,2 pts |
+| Taux de rebond | 38,2 % | **34,0 %** | −4,2 pts |
+| Clics depuis Google | 19 879 | **21 263** | **+7 %** |
+| Apparitions dans Google | 593 559 | **794 870** | **+34 %** |
+| Position moyenne dans Google | 4,68 | 4,62 | stable |
+
+**À retenir pour les partenaires** : sur le nouveau site, chaque visiteur consulte deux fois plus de pages et reste presque deux fois plus longtemps. Un emplacement publicitaire y est donc vu plus souvent et plus longtemps. Le site apparaît aussi plus souvent dans Google et y reçoit plus de clics.
+
+**Réserve sur le nombre de visiteurs** : Google Analytics compte 10 009 visiteurs après le lancement contre 19 890 avant, alors que les clics depuis Google ont augmenté. Les deux ne peuvent pas être vrais en même temps pour une audience réelle. La baisse vient très probablement de la mesure (par exemple un bandeau cookies qui bloque Analytics tant que le visiteur n'a pas accepté) et non d'une perte d'audience. Mieux vaut mettre en avant les pages vues, la durée et les clics Google pour cette période, et faire vérifier la configuration du suivi sur le nouveau site.
 
 ## 3. Audience
 
@@ -109,7 +130,7 @@ Les pics de mars-avril et de juillet coïncident avec des hausses du trafic issu
 ## Points d'attention avant diffusion aux partenaires
 
 1. **Trafic payant.** Environ 36 % des sessions viennent de campagnes payantes sur les réseaux sociaux. Les mois forts (mars-avril, juillet) en dépendent. Les chiffres annuels ne reflètent donc pas uniquement l'audience naturelle.
-2. **Anomalie en novembre-décembre 2026.** Le nombre de pages vues par session passe de 1,4–2,0 à 3,4 (novembre) puis 4,1 (décembre), alors que les visites baissent. Causes possibles : robots, double déclenchement du suivi, changement de site. À vérifier avant de citer ces deux mois.
+2. **Nombre de visiteurs depuis le nouveau site.** Les pages vues, la durée et les clics Google progressent (§2 bis), mais le nombre de visiteurs mesuré par Analytics baisse de moitié. Faire vérifier le suivi Analytics du nouveau site (bandeau cookies notamment) avant de citer ce chiffre.
 3. **`/menu-test/`** est la 3ᵉ page la plus vue. Son nom laisse penser à une page de test restée en ligne, à confirmer avant de la présenter comme emplacement.
 4. **Données non disponibles en mode partagé** : âge, sexe et nouveaux utilisateurs GA4 (métrique `newUsers`). Site Kit ne les expose pas via le partage du tableau de bord. Pour les obtenir, il faut un export depuis Google Analytics par le compte propriétaire.
 5. **Comptes administrateurs exclus** du suivi (option Site Kit « utilisateurs connectés »), ce qui est normal.
