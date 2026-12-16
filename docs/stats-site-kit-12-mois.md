@@ -62,7 +62,7 @@ Comparaison de deux périodes de 5 semaines, sans campagne payante significative
 
 **À retenir pour les partenaires** : sur le nouveau site, chaque visiteur consulte deux fois plus de pages et reste presque deux fois plus longtemps. Un emplacement publicitaire y est donc vu plus souvent et plus longtemps. Le site apparaît aussi plus souvent dans Google et y reçoit plus de clics.
 
-**Réserve sur le nombre de visiteurs** : Google Analytics compte 10 009 visiteurs après le lancement contre 19 890 avant, alors que les clics depuis Google ont augmenté. Les deux ne peuvent pas être vrais en même temps pour une audience réelle. La baisse vient très probablement de la mesure (par exemple un bandeau cookies qui bloque Analytics tant que le visiteur n'a pas accepté) et non d'une perte d'audience. Mieux vaut mettre en avant les pages vues, la durée et les clics Google pour cette période, et faire vérifier la configuration du suivi sur le nouveau site.
+**Réserve sur le nombre de visiteurs** : Google Analytics compte 10 009 visiteurs après le lancement contre 19 890 avant, alors que les clics depuis Google ont augmenté. Les deux ne peuvent pas être vrais en même temps pour une audience réelle. La baisse vient de la mesure et non d'une perte d'audience : le nouveau site affiche un bandeau cookies (« Tout refuser / Personnaliser / Tout accepter ») et Google Analytics ne compte que les visiteurs qui acceptent. Mieux vaut mettre en avant les pages vues, la durée et les clics Google pour cette période, et faire vérifier la configuration du suivi sur le nouveau site.
 
 ## 2 ter. Audience par emplacement publicitaire
 
