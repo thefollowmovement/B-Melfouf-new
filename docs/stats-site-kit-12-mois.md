@@ -5,7 +5,7 @@
 **Extraction :** 16/12/2026
 
 > Usage : base chiffrée du document partenaires (emplacements publicitaires).
-> Les chiffres par emplacement restent à associer une fois la liste des emplacements fournie.
+> Les chiffres par emplacement publicitaire sont au §2 ter.
 
 ---
 
@@ -63,6 +63,67 @@ Comparaison de deux périodes de 5 semaines, sans campagne payante significative
 **À retenir pour les partenaires** : sur le nouveau site, chaque visiteur consulte deux fois plus de pages et reste presque deux fois plus longtemps. Un emplacement publicitaire y est donc vu plus souvent et plus longtemps. Le site apparaît aussi plus souvent dans Google et y reçoit plus de clics.
 
 **Réserve sur le nombre de visiteurs** : Google Analytics compte 10 009 visiteurs après le lancement contre 19 890 avant, alors que les clics depuis Google ont augmenté. Les deux ne peuvent pas être vrais en même temps pour une audience réelle. La baisse vient très probablement de la mesure (par exemple un bandeau cookies qui bloque Analytics tant que le visiteur n'a pas accepté) et non d'une perte d'audience. Mieux vaut mettre en avant les pages vues, la durée et les clics Google pour cette période, et faire vérifier la configuration du suivi sur le nouveau site.
+
+## 2 ter. Audience par emplacement publicitaire
+
+Le nouveau site a changé les adresses des pages (`/restaurants/…` au lieu de `/boutique/…`, `/carte/…` par catégorie, `/produit/…`). Les chiffres par emplacement portent donc sur le **nouveau site, du 10/11 au 14/12/2026 (5 semaines)**, avec un équivalent mensuel (× 30/35, arrondi).
+Ce sont des **minimums** : le nombre de visites mesuré par Analytics est probablement sous-estimé depuis le lancement (voir §2 bis).
+
+Sur cette période : **92 % des visites sont sur mobile**.
+
+### A. Emplacements existants
+
+| # | Emplacement | Page(s) mesurée(s) | Pages vues (5 sem.) | Visites (5 sem.) | ≈ Pages vues / mois |
+|---|---|---|---:|---:|---:|
+| 1 | Slider d'accueil (hero) | `/` | 10 622 | 7 739 | **≈ 9 100** |
+| 2 | Bannières de « La carte » | `/carte/` | 10 321 | 5 771 | **≈ 8 850** |
+| 3 | Bannières par catégorie | `/carte/<catégorie>/` (9 pages) | 19 161 | 13 146 | **≈ 16 400** (détail ci-dessous) |
+| 4 | Popup d'accueil | `/` : 5 916 visiteurs différents | — | 7 739 | ≈ 6 600 affichages possibles / mois |
+| 5 | Jeu concours | `/jeu-concours/` | 332 | 301 | ≈ 280 (+ bouton flottant sur tout le site) |
+| 6 | Campagne événementielle | `/box-du-peuple/` (référence Fuze Tea) | 866 | 726 | ≈ 740 |
+| 7 | Promos dans les restaurants | `/promos/` + 72 fiches restaurants | 298 + 3 895 | 251 + 3 161 | ≈ 3 600 (+ bouton flottant) |
+
+**Détail des catégories (n° 3)** — pages vues sur 5 semaines, puis ≈ par mois :
+
+| Catégorie | 5 sem. | ≈ / mois | Partenaire type |
+|---|---:|---:|---|
+| Menus | 8 111 | 6 950 | Deliveroo |
+| Box | 3 036 | 2 600 | — |
+| Nouveautés | 2 221 | 1 900 | lancement produit co-brandé |
+| Burgers | 2 065 | 1 770 | — |
+| Petite faim | 1 042 | 890 | — |
+| Wraps | 975 | 840 | — |
+| Tex-Mex | 800 | 690 | — |
+| Desserts | 684 | 590 | Daim, marque de dessert |
+| Boissons | 227 | 190 | Fuze Tea, Cristaline |
+
+### B. Emplacements à développer
+
+| # | Emplacement | Audience de référence | Pages vues (5 sem.) | ≈ / mois |
+|---|---|---|---:|---:|
+| 8 | « En partenariat avec » sur fiche produit | toutes les fiches `/produit/…` (135 pages) | 12 796 | ≈ 11 000 |
+| | | dont `/produit/tarte-au-daim/` | 15 | ≈ 13 |
+| 9 | Pastille sur les vignettes de la carte | pages catégories `/carte/<catégorie>/` | 19 161 | ≈ 16 400 |
+| 10 | « Ça va bien avec » sponsorisé | toutes les fiches `/produit/…` | 12 796 | ≈ 11 000 |
+| 11 | Deliveroo dans la fenêtre « Commander » | clics sur « Commander » | non mesuré | — |
+| 12 | Logo dans le menu (tiroir, en-tête, onglets) | tout le site | 62 020 | ≈ 53 200 |
+| 13 | « Nos partenaires » en pied de page | tout le site | 62 020 | ≈ 53 200 |
+| 14 | Page d'avis et roue de la fortune | page non trouvée dans Analytics | non mesuré | — |
+| 15 | E-mails et notifications | hors Site Kit (outil d'envoi) | — | — |
+
+### Ce que ces chiffres disent pour la vente
+
+- **Les emplacements les plus forts sont l'accueil, la carte et la catégorie Menus** (≈ 9 000, 8 900 et 7 000 pages vues par mois). Ce sont eux qui justifient les prix du pack « Campagne ».
+- **Deliveroo** : la catégorie Menus est la plus vue après l'accueil et la carte. Combinée au slider d'accueil et à la fenêtre « Commander », c'est l'offre la plus solide.
+- **Daim et les marques de boissons** : leurs pages dédiées sont peu vues (Desserts ≈ 590, Boissons ≈ 190 par mois, tarte au Daim ≈ 13). Vendre ces marques seulement sur leur catégorie ou leur fiche produit donnerait un bilan faible. Mieux vaut y ajouter la pastille sur la carte (n° 9), le « Ça va bien avec » sur toutes les fiches (n° 10) ou une bannière sur `/carte/`.
+- **Pied de page et menu** touchent tout le site (≈ 53 000 pages vues par mois). C'est l'argument du pack « Visibilité ».
+- **Le jeu concours** a peu de vues sur sa page sur 5 semaines (332), mais l'ancienne page `/concours/` a fait 5 002 pages vues sur l'année : son audience dépend surtout de la promotion faite autour (bouton flottant, popup, réseaux sociaux).
+
+### À mettre en place pour les bilans partenaires
+
+- **Clics sur la fenêtre « Commander »** et sur chaque plateforme (n° 11) : non suivis aujourd'hui. Les clics vers d'autres sites sont comptés globalement (2 830 en 5 semaines), sans détail par lien dans Site Kit.
+- **Affichages et clics de chaque bannière, de la popup et du bouton flottant** : non suivis non plus. C'est le suivi prévu au point C de votre liste.
+- **Page d'avis et roue de la fortune** : elle n'apparaît pas dans Analytics. Elle n'est peut-être pas suivie, ou se trouve sur un autre outil.
 
 ## 3. Audience
 
