@@ -1,0 +1,53 @@
+/* Big M — popup de la page d'accueil vers la page du vote (inc/popup.php, assets/popup.js).
+   L'affiche carrée de la campagne, tout entière en lien ; une croix pour fermer. */
+
+html.bvp-ouvert { overflow: hidden; }
+
+dialog.bvp {
+  width: fit-content; height: fit-content; max-width: none; max-height: none; margin: auto; padding: 0;
+  border: 0; background: transparent; color: inherit; overflow: visible;
+}
+dialog.bvp::backdrop { background: rgba(20, 10, 4, .66); }
+@media (prefers-reduced-transparency: no-preference) {
+  dialog.bvp::backdrop { background: rgba(20, 10, 4, .55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+}
+
+.bvp__carte {
+  position: relative;
+  /* Carré qui tient dans l'écran, barre du navigateur comprise. */
+  width: min(560px, calc(100vw - 32px), calc(100vh - 48px));
+  width: min(560px, calc(100vw - 32px), calc(100svh - 48px));
+}
+.bvp__titre { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.bvp__lien {
+  display: block; border-radius: 24px; overflow: hidden; line-height: 0;
+  box-shadow: 0 30px 70px -20px rgba(0, 0, 0, .7), 0 0 0 1px rgba(255, 255, 255, .12);
+}
+.bvp__lien img { display: block; width: 100%; max-width: none; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 0; }
+.bvp__lien:focus { outline: none; }
+.bvp__lien:focus-visible { outline: 4px solid #fff; outline-offset: 4px; }
+
+.bvp__fermer {
+  position: absolute; top: 10px; right: 10px; display: grid; place-items: center;
+  width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  background: #fff; color: var(--ink, #2b1406);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .35);
+}
+/* Hello Elementor colore les boutons au survol et au focus. */
+.bvp__fermer:hover, .bvp__fermer:focus { background: #fff; color: var(--btn, #c8400a); }
+.bvp__fermer:focus { outline: none; }
+.bvp__fermer:focus-visible { outline: 3px solid var(--btn, #c8400a); outline-offset: 3px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.bvp::backdrop { opacity: 0; transition: opacity .25s ease; }
+  dialog.bvp.is-ouvert::backdrop { opacity: 1; }
+  .bvp__carte { opacity: 0; transform: translateY(28px) scale(.92); transition: opacity .22s ease, transform .5s cubic-bezier(.2, .9, .3, 1.12); }
+  .bvp.is-ouvert .bvp__carte { opacity: 1; transform: none; }
+  .bvp__lien { transition: transform .3s cubic-bezier(.2, .9, .3, 1.1), box-shadow .3s ease; }
+  .bvp__lien:hover { transform: translateY(-4px); box-shadow: 0 40px 80px -22px rgba(0, 0, 0, .75), 0 0 0 1px rgba(255, 255, 255, .18); }
+  .bvp__lien:active { transform: scale(.985); transition-duration: .1s; }
+  .bvp__fermer { transition: transform .25s cubic-bezier(.2, .9, .3, 1.2), color .2s ease; }
+  .bvp__fermer:hover { transform: rotate(90deg); }
+}
+@media print { dialog.bvp { display: none; } }
