@@ -85,6 +85,24 @@ $ok( '1' === (string) ( $src['google'] ?? '' ) && '1' === (string) ( $src['direc
 $ok( '/' === $s['pages'][0]['chemin'] && '2' === (string) $s['pages'][0]['vues'], 'pages les plus vues' );
 $ok( 'Slider Accueil · Deliveroo' === $s['emplacements'][0]['emplacement'], 'emplacements dans les chiffres' );
 
+WP_CLI::log( 'Détail d’une provenance' );
+bigm_audience_enregistrer( array( 't' => 'vue', 'v' => str_repeat( 'f', 16 ), 'p' => '/carte/', 'ty' => 'carte', 'r' => 'https://www.jeuxvideo.com/forums/42-51-12345-1-0-1-0-ou-manger.htm?page=2#ancre', 'l' => 390 ), '192.0.2.4', $ua, $ts );
+bigm_audience_enregistrer( array( 't' => 'vue', 'v' => str_repeat( 'd', 16 ), 'p' => '/', 'ty' => 'accueil', 'r' => '', 'u' => 'fb', 'l' => 390 ), '192.0.2.5', $ua, $ts );
+bigm_audience_enregistrer( array( 't' => 'vue', 'v' => str_repeat( 'b0', 8 ), 'p' => '/carte/burgers/', 'ty' => 'categorie', 'r' => 'https://m.facebook.com/', 'l' => 390 ), '192.0.2.6', $ua, $ts );
+$ok( 'jeuxvideo.com/forums/42-51-12345-1-0-1-0-ou-manger.htm' === $wpdb->get_var( "SELECT referent FROM {$t['vues']} WHERE vue = '" . str_repeat( 'f', 16 ) . "'" ), 'page d’origine gardée, sans paramètres ni ancre' ); // phpcs:ignore WordPress.DB.PreparedSQL
+$ok( '' === (string) $wpdb->get_var( "SELECT referent FROM {$t['vues']} WHERE vue = '" . str_repeat( 'd', 16 ) . "'" ), 'lien de campagne sans page d’avant : pas de page d’origine' ); // phpcs:ignore WordPress.DB.PreparedSQL
+$ok( 'facebook' === bigm_audience_source( '', 'fb' ) && 'instagram' === bigm_audience_source( '', 'ig' ) && array( 'facebook', 'fb', 'meta', 'facebook.com' ) === bigm_audience_alias_de( 'fb' ), 'utm_source=fb / ig ramenés à Facebook / Instagram' );
+$det = bigm_audience_detail_source( $jour, $jour, 'jeuxvideo.com' );
+$ok( 1 === $det['visites'] && '/carte/' === $det['arrivees'][0]['chemin'] && 'jeuxvideo.com/forums/42-51-12345-1-0-1-0-ou-manger.htm' === $det['origines'][0]['referent'], 'détail d’un site : page d’arrivée et page d’origine' );
+$wpdb->update( $t['vues'], array( 'source' => 'fb' ), array( 'vue' => str_repeat( 'd', 16 ) ) ); // ligne enregistrée avant 0.17.2
+$det = bigm_audience_detail_source( $jour, $jour, 'facebook' );
+$chemins = array_column( $det['arrivees'], 'chemin' );
+sort( $chemins );
+$ok( 2 === $det['visites'] && array( '/', '/carte/burgers/' ) === $chemins, 'Facebook : anciennes lignes « fb » comprises' );
+$src = array_column( bigm_audience_stats( $jour, $jour )['sources'], 'visites', 'source' );
+$ok( 2 === ( $src['facebook'] ?? 0 ) && ! isset( $src['fb'] ), 'provenances : fb et facebook réunis' );
+$wpdb->query( "DELETE FROM {$t['vues']} WHERE vue IN ('" . str_repeat( 'f', 16 ) . "','" . str_repeat( 'd', 16 ) . "','" . str_repeat( 'b0', 8 ) . "')" ); // phpcs:ignore WordPress.DB.PreparedSQL
+
 WP_CLI::log( 'Restaurants' );
 $resto = wp_insert_post( array( 'post_type' => 'tfmsl_store', 'post_status' => 'publish', 'post_title' => 'Resto audience test' ) );
 bigm_audience_enregistrer( array( 't' => 'vue', 'v' => str_repeat( 'e', 16 ), 'p' => '/restaurants/test/', 'ty' => 'restaurant', 'o' => $resto, 'r' => 'https://www.instagram.com/', 'l' => 390 ), '203.0.113.5', $ua, $ts );

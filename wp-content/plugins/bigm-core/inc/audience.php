@@ -22,7 +22,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const BIGM_AUDIENCE_VERSION = '1';
+const BIGM_AUDIENCE_VERSION = '2';
 // 13 mois (CNIL) : 395 jours.
 const BIGM_AUDIENCE_JOURS = 395;
 
@@ -57,6 +57,7 @@ function bigm_audience_installer(): void {
 			objet bigint(20) unsigned NOT NULL DEFAULT 0,
 			appareil varchar(12) NOT NULL DEFAULT '',
 			source varchar(60) NOT NULL DEFAULT '',
+			referent varchar(191) NOT NULL DEFAULT '',
 			entree tinyint(1) unsigned NOT NULL DEFAULT 0,
 			visiteur char(16) NOT NULL DEFAULT '',
 			vue char(16) NOT NULL DEFAULT '',
@@ -77,6 +78,8 @@ function bigm_audience_installer(): void {
 		) $charset;"
 	);
 	update_option( 'bigm_audience_version', BIGM_AUDIENCE_VERSION, false );
+	// Pages d'origine des visites (colonne referent, version 2 des tables) : enregistrées depuis ce jour.
+	add_option( 'bigm_audience_referent_depuis', wp_date( 'Y-m-d' ), '', false );
 }
 
 add_action(
@@ -156,7 +159,7 @@ function bigm_audience_visiteur( string $jour, string $ip, string $ua ): string 
 function bigm_audience_source( string $referent, string $utm = '' ): string {
 	$utm = strtolower( preg_replace( '/[^A-Za-z0-9._-]/', '', $utm ) );
 	if ( '' !== $utm ) {
-		return substr( $utm, 0, 60 );
+		return bigm_audience_source_canonique( substr( $utm, 0, 60 ) );
 	}
 	$hote = strtolower( (string) wp_parse_url( $referent, PHP_URL_HOST ) );
 	if ( '' === $hote ) {
@@ -187,6 +190,53 @@ function bigm_audience_source( string $referent, string $utm = '' ): string {
 		}
 	}
 	return substr( $hote, 0, 60 );
+}
+
+/**
+ * Noms courts des liens de campagne (utm_source=fb, ig… des publicités Meta) ramenés au réseau.
+ *
+ * @param string $source Source enregistrée.
+ */
+function bigm_audience_source_canonique( string $source ): string {
+	$alias = (array) apply_filters(
+		'bigm_audience_alias_sources',
+		array( 'fb' => 'facebook', 'meta' => 'facebook', 'facebook.com' => 'facebook', 'ig' => 'instagram', 'insta' => 'instagram', 'instagram.com' => 'instagram', 'tt' => 'tiktok', 'tiktok.com' => 'tiktok', 'sc' => 'snapchat', 'snap' => 'snapchat', 'yt' => 'youtube', 'chatgpt.com' => 'chatgpt', 'openai' => 'chatgpt' )
+	);
+	return (string) ( $alias[ $source ] ?? $source );
+}
+
+/**
+ * Toutes les valeurs enregistrées qui reviennent à une même source (« facebook » : facebook, fb…).
+ *
+ * @param string $source Source.
+ * @return string[]
+ */
+function bigm_audience_alias_de( string $source ): array {
+	$source = bigm_audience_source_canonique( $source );
+	$liste  = array( $source );
+	foreach ( array( 'fb', 'meta', 'facebook.com', 'ig', 'insta', 'instagram.com', 'tt', 'tiktok.com', 'sc', 'snap', 'yt', 'chatgpt.com', 'openai' ) as $a ) {
+		if ( bigm_audience_source_canonique( $a ) === $source ) {
+			$liste[] = $a;
+		}
+	}
+	return array_values( array_unique( $liste ) );
+}
+
+/**
+ * Page d'origine d'une visite venue d'un autre site, sans paramètres (« jeuxvideo.com/forums/… ») :
+ * domaine et chemin, 191 caractères au plus. Rien pour les moteurs de recherche (leur adresse ne
+ * dit que le moteur) ni pour le site lui-même.
+ *
+ * @param string $referent Adresse de la page d'avant.
+ */
+function bigm_audience_referent( string $referent ): string {
+	$hote = strtolower( (string) wp_parse_url( $referent, PHP_URL_HOST ) );
+	if ( '' === $hote || $hote === strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) ) ) {
+		return '';
+	}
+	$chemin = rtrim( (string) wp_parse_url( $referent, PHP_URL_PATH ), '/' );
+	$chemin = preg_replace( '#[^A-Za-z0-9/%._~-]#', '', $chemin );
+	return mb_substr( preg_replace( '/^www\./', '', $hote ) . $chemin, 0, 191 );
 }
 
 /**
@@ -238,12 +288,13 @@ function bigm_audience_enregistrer( array $d, string $ip, string $ua, ?int $main
 				'objet'     => absint( $d['o'] ?? 0 ),
 				'appareil'  => $largeur > 0 && $largeur <= 760 ? 'mobile' : ( $largeur > 0 && $largeur <= 1024 ? 'tablette' : 'ordinateur' ),
 				'source'    => $entree ? bigm_audience_source( $externe ? (string) $d['r'] : '', (string) ( $d['u'] ?? '' ) ) : '',
+				'referent'  => $entree && $externe ? bigm_audience_referent( (string) $d['r'] ) : '',
 				'entree'    => $entree ? 1 : 0,
 				'visiteur'  => bigm_audience_visiteur( $jour, $ip, $ua ),
 				'vue'       => $vue,
 				'duree'     => 0,
 			),
-			array( '%s', '%d', '%s', '%s', '%d', '%s', '%s', '%d', '%s', '%s', '%d' )
+			array( '%s', '%d', '%s', '%s', '%d', '%s', '%s', '%s', '%d', '%s', '%s', '%d' )
 		);
 	}
 
@@ -313,10 +364,15 @@ add_action(
 					'jours' => array( 'default' => 30, 'sanitize_callback' => 'absint' ),
 					'debut' => array( 'default' => '' ),
 					'fin'   => array( 'default' => '' ),
+					'source' => array( 'default' => '', 'sanitize_callback' => 'sanitize_text_field' ),
 				),
 				'callback'            => static function ( WP_REST_Request $req ) {
 					list( $debut, $fin ) = bigm_audience_periode( (int) $req['jours'], (string) $req['debut'], (string) $req['fin'] );
-					return rest_ensure_response( bigm_audience_stats( $debut, $fin ) );
+					$s = bigm_audience_stats( $debut, $fin );
+					if ( '' !== (string) $req['source'] ) {
+						$s['detail_source'] = bigm_audience_detail_source( $debut, $fin, (string) $req['source'] );
+					}
+					return rest_ensure_response( $s );
 				},
 			)
 		);
@@ -357,7 +413,13 @@ function bigm_audience_stats( string $debut, string $fin ): array {
 	$pages = $wpdb->get_results( "SELECT chemin, MAX(type_page) AS type_page, COUNT(*) AS vues, COUNT(DISTINCT CONCAT(jour, visiteur)) AS visiteurs, ROUND(AVG(NULLIF(duree, 0))) AS duree FROM {$t['vues']} WHERE $w GROUP BY chemin ORDER BY vues DESC LIMIT 50", ARRAY_A );
 	$types = $wpdb->get_results( "SELECT type_page, COUNT(*) AS vues FROM {$t['vues']} WHERE $w GROUP BY type_page ORDER BY vues DESC", ARRAY_A );
 	$app   = $wpdb->get_results( "SELECT appareil, COUNT(DISTINCT CONCAT(jour, visiteur)) AS visiteurs, COUNT(*) AS vues FROM {$t['vues']} WHERE $w GROUP BY appareil ORDER BY visiteurs DESC", ARRAY_A );
-	$src   = $wpdb->get_results( "SELECT source, COUNT(*) AS visites FROM {$t['vues']} WHERE $w AND entree = 1 GROUP BY source ORDER BY visites DESC LIMIT 30", ARRAY_A );
+	$src   = array();
+	foreach ( $wpdb->get_results( "SELECT source, COUNT(*) AS visites FROM {$t['vues']} WHERE $w AND entree = 1 GROUP BY source", ARRAY_A ) as $r ) {
+		$nom         = bigm_audience_source_canonique( (string) $r['source'] );
+		$src[ $nom ] = ( $src[ $nom ] ?? 0 ) + (int) $r['visites'];
+	}
+	arsort( $src );
+	$src = array_map( static fn( $nom, $n ) => array( 'source' => (string) $nom, 'visites' => $n ), array_keys( array_slice( $src, 0, 40, true ) ), array_slice( $src, 0, 40, true ) );
 	$heure = $wpdb->get_results( "SELECT heure, COUNT(*) AS vues FROM {$t['vues']} WHERE $w GROUP BY heure ORDER BY heure", ARRAY_A );
 	$pub   = $wpdb->get_results( "SELECT emplacement, SUM(affichages) AS affichages, SUM(clics) AS clics FROM {$t['pub']} WHERE $w GROUP BY emplacement ORDER BY affichages DESC", ARRAY_A );
 	// phpcs:enable
@@ -391,6 +453,34 @@ function bigm_audience_stats( string $debut, string $fin ): array {
 }
 
 /**
+ * Détail d'une provenance : pages d'arrivée sur le site (première page de la visite) et pages
+ * d'origine sur l'autre site (enregistrées depuis bigm-core 0.17.2).
+ *
+ * @param string $debut  AAAA-MM-JJ.
+ * @param string $fin    AAAA-MM-JJ.
+ * @param string $source Source (« jeuxvideo.com », « google », « direct »…).
+ * @return array{source: string, visites: int, arrivees: array<int, array<string, mixed>>, origines: array<int, array<string, mixed>>}
+ */
+function bigm_audience_detail_source( string $debut, string $fin, string $source ): array {
+	global $wpdb;
+	$t      = bigm_audience_tables();
+	$alias  = bigm_audience_alias_de( $source );
+	$in     = implode( ',', array_fill( 0, count( $alias ), '%s' ) );
+	$w      = $wpdb->prepare( "jour BETWEEN %s AND %s AND entree = 1 AND source IN ($in)", array_merge( array( $debut, $fin ), $alias ) ); // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders
+	// phpcs:disable WordPress.DB.PreparedSQL
+	$arr    = $wpdb->get_results( "SELECT chemin, MAX(type_page) AS type_page, COUNT(*) AS visites, ROUND(AVG(NULLIF(duree, 0))) AS duree FROM {$t['vues']} WHERE $w GROUP BY chemin ORDER BY visites DESC LIMIT 100", ARRAY_A );
+	$ori    = $wpdb->get_results( "SELECT referent, COUNT(*) AS visites FROM {$t['vues']} WHERE $w AND referent <> '' GROUP BY referent ORDER BY visites DESC LIMIT 100", ARRAY_A );
+	// phpcs:enable
+	$entier = static fn( array $l ): array => array_map( static fn( $r ) => array_map( static fn( $v ) => is_numeric( $v ) ? (int) $v : $v, $r ), $l );
+	return array(
+		'source'   => bigm_audience_source_canonique( $source ),
+		'visites'  => array_sum( array_map( 'intval', array_column( $arr, 'visites' ) ) ),
+		'arrivees' => $entier( $arr ),
+		'origines' => $entier( $ori ),
+	);
+}
+
+/**
  * Chiffres par restaurant : audience de la fiche (visiteurs, temps, provenance : mesure sans
  * cookie) et actions comptées par StoreLocatore (vues, itinéraires, appels, commandes).
  *
@@ -410,7 +500,8 @@ function bigm_audience_restaurants( string $debut, string $fin, int $seul = 0 ):
 		$out[ (int) $r['objet'] ] = array_merge( $ligne(), array( 'vues' => (int) $r['vues'], 'visiteurs' => (int) $r['visiteurs'], 'duree' => (int) $r['duree'] ) );
 	}
 	foreach ( $wpdb->get_results( "SELECT objet, source, COUNT(*) AS n FROM {$t['vues']} WHERE $w AND objet > 0 AND entree = 1 GROUP BY objet, source ORDER BY n DESC", ARRAY_A ) as $r ) {
-		$out[ (int) $r['objet'] ]['sources'][ $r['source'] ] = (int) $r['n'];
+		$nom                                  = bigm_audience_source_canonique( (string) $r['source'] );
+		$out[ (int) $r['objet'] ]['sources'][ $nom ] = ( $out[ (int) $r['objet'] ]['sources'][ $nom ] ?? 0 ) + (int) $r['n'];
 	}
 	$events = $wpdb->prefix . 'tfmsl_events';
 	if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $events ) ) === $events ) {
@@ -439,6 +530,7 @@ function bigm_audience_restaurants( string $debut, string $fin, int $seul = 0 ):
  */
 function bigm_audience_nom_source( string $source ): string {
 	$noms = array( 'direct' => 'Accès direct', 'google' => 'Google', 'instagram' => 'Instagram', 'facebook' => 'Facebook', 'tiktok' => 'TikTok', 'snapchat' => 'Snapchat', 'youtube' => 'YouTube', 'x' => 'X', 'ubereats' => 'Uber Eats', 'deliveroo' => 'Deliveroo', 'bing' => 'Bing', 'chatgpt' => 'ChatGPT' );
+	$source = bigm_audience_source_canonique( $source );
 	return $noms[ $source ] ?? $source;
 }
 
@@ -627,6 +719,7 @@ function bigm_audience_nombre( $n ): string {
 function bigm_audience_page(): void {
 	$jours = isset( $_GET['jours'] ) ? absint( $_GET['jours'] ) : 30; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 	list( $debut, $fin ) = bigm_audience_periode( $jours );
+	$source  = isset( $_GET['source'] ) ? sanitize_text_field( rawurldecode( wp_unslash( (string) $_GET['source'] ) ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 	$s       = bigm_audience_stats( $debut, $fin );
 	$pct     = static fn( $part, $tout ): string => $tout ? round( 100 * $part / $tout ) . ' %' : '—';
 	$libelle = array(
@@ -690,7 +783,16 @@ function bigm_audience_page(): void {
 	$tot_app = array_sum( array_map( 'intval', array_column( $s['appareils'], 'visiteurs' ) ) );
 	$tableau( 'Appareils', array( 'Appareil', 'Visiteurs', 'Part' ), array_map( static fn( $r ) => array( ucfirst( $r['appareil'] ), bigm_audience_nombre( $r['visiteurs'] ), $pct( $r['visiteurs'], $tot_app ) ), $s['appareils'] ) );
 	$tot_src = array_sum( array_map( 'intval', array_column( $s['sources'], 'visites' ) ) );
-	$tableau( 'Provenance des visites', array( 'Source', 'Visites', 'Part' ), array_map( static fn( $r ) => array( 'direct' === $r['source'] ? 'Accès direct (lien enregistré, appli, QR code…)' : ucfirst( $r['source'] ), bigm_audience_nombre( $r['visites'] ), $pct( $r['visites'], $tot_src ) ), $s['sources'] ) );
+	echo '<div class="bigm-aud-bloc" id="provenance"><h2>Provenance des visites</h2><table class="widefat striped"><thead><tr><th scope="col">Source</th><th scope="col">Visites</th><th scope="col">Part</th></tr></thead><tbody>';
+	if ( ! $s['sources'] ) {
+		echo '<tr><td colspan="3">Pas encore de données.</td></tr>';
+	}
+	foreach ( $s['sources'] as $r ) {
+		$nom = 'direct' === $r['source'] ? 'Accès direct (lien enregistré, appli, QR code…)' : bigm_audience_nom_source( (string) $r['source'] );
+		$url = add_query_arg( array( 'jours' => $s['jours'], 'source' => rawurlencode( (string) $r['source'] ) ), admin_url( 'admin.php?page=bigm-audience' ) ) . '#detail-source';
+		echo '<tr' . ( $source === $r['source'] ? ' class="bigm-aud-choisie"' : '' ) . '><td><a href="' . esc_url( $url ) . '" title="Pages où ces visiteurs sont arrivés">' . esc_html( $nom ) . '</a></td><td>' . esc_html( bigm_audience_nombre( $r['visites'] ) ) . '</td><td>' . esc_html( $pct( $r['visites'], $tot_src ) ) . '</td></tr>';
+	}
+	echo '</tbody></table><p class="description">Cliquez sur une source pour voir les pages où ses visiteurs sont arrivés.</p></div>';
 	$tableau( 'Pages vues par rubrique', array( 'Rubrique', 'Pages vues', 'Part' ), array_map( static fn( $r ) => array( $libelle[ $r['type_page'] ] ?? ucfirst( (string) $r['type_page'] ), bigm_audience_nombre( $r['vues'] ), $pct( $r['vues'], $s['vues'] ) ), $s['types'] ) );
 	$tableau(
 		'Emplacements (partenaires, bannières)',
@@ -716,10 +818,26 @@ function bigm_audience_page(): void {
 			$rest
 		)
 	);
+	if ( '' !== $source ) {
+		$det = bigm_audience_detail_source( $debut, $fin, $source );
+		$nom = 'direct' === $det['source'] ? 'accès direct' : bigm_audience_nom_source( $det['source'] );
+		echo '<div class="bigm-aud-detail" id="detail-source"><h2>Visites depuis ' . esc_html( $nom ) . ' : ' . esc_html( bigm_audience_nombre( $det['visites'] ) ) . '</h2>'
+			. '<p><a href="' . esc_url( add_query_arg( 'jours', $s['jours'], admin_url( 'admin.php?page=bigm-audience' ) ) . '#provenance' ) . '">Fermer le détail</a></p>';
+		echo '<div class="bigm-aud-grille">';
+		$tableau(
+			'Pages d’arrivée sur le site',
+			array( 'Page', 'Visites', 'Temps moyen' ),
+			array_map( static fn( $r ) => array( $r['chemin'], bigm_audience_nombre( $r['visites'] ), $r['duree'] ? bigm_audience_duree( (int) $r['duree'] ) : '—' ), $det['arrivees'] )
+		);
+		if ( ! in_array( $det['source'], array( 'direct', 'google', 'bing', 'yahoo', 'duckduckgo', 'ecosia', 'qwant' ), true ) ) {
+			$tableau( 'Pages d’origine (sur ' . $nom . ')', array( 'Page', 'Visites' ), array_map( static fn( $r ) => array( $r['referent'], bigm_audience_nombre( $r['visites'] ) ), $det['origines'] ) );
+		}
+		echo '</div><p class="description">Page d’arrivée : la première page vue pendant la visite. Pages d’origine : la page de l’autre site où se trouvait le lien, sans ses paramètres, enregistrée depuis le ' . esc_html( wp_date( 'j F Y', strtotime( (string) get_option( 'bigm_audience_referent_depuis', wp_date( 'Y-m-d' ) ) ) ) ) . ' (vide pour les moteurs de recherche, les applis et les liens de campagne : ils ne la transmettent pas).</p></div>';
+	}
 	$tableau( 'Pages les plus vues', array( 'Page', 'Pages vues', 'Visiteurs', 'Temps moyen' ), array_map( static fn( $r ) => array( $r['chemin'], bigm_audience_nombre( $r['vues'] ), bigm_audience_nombre( $r['visiteurs'] ), $r['duree'] ? bigm_audience_duree( (int) $r['duree'] ) : '—' ), $s['pages'] ) );
 	echo '<p class="description">Restaurants : visiteurs, temps et provenance viennent de la mesure sans cookie du site ; vues de la fiche et clics (Itinéraire, Appeler, Commander) viennent de StoreLocatore (comptés pour tous les visiteurs aussi). Taux d’action = clics ÷ vues de la fiche. Les mêmes chiffres sont dans Restaurants → Tableau de bord. Emplacements : chaque bannière des sliders est comptée (affichée à l’écran, cliquée). Pour un autre emplacement, ajouter l’attribut <code>data-bigm-pub="Nom de l’emplacement"</code> sur le lien ou le bloc. Données gardées 13 mois. Le réglage « Mesure d’audience » de Réglages Big M l’arrête. Pour la politique de confidentialité : code court <code>[bigm_audience_opposition]</code> (bouton « Ne plus être compté »).</p>';
 	echo '</div>';
-	echo '<style>.bigm-aud-cartes{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:16px 0 6px}.bigm-aud-carte{background:#fff;border:1px solid #dcdcde;border-radius:10px;padding:14px 16px;display:grid;gap:4px}.bigm-aud-carte span{color:#50575e}.bigm-aud-carte strong{font-size:28px;line-height:1.1}.bigm-aud-carte small{color:#50575e}.bigm-aud-graphe{width:100%;max-width:960px;height:160px;background:#fff;border:1px solid #dcdcde;border-radius:10px}.bigm-aud-graphe rect{fill:#c8400a}.bigm-aud-grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:0 24px}.bigm-aud-bloc{min-width:0}</style>';
+	echo '<style>.bigm-aud-cartes{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:16px 0 6px}.bigm-aud-carte{background:#fff;border:1px solid #dcdcde;border-radius:10px;padding:14px 16px;display:grid;gap:4px}.bigm-aud-carte span{color:#50575e}.bigm-aud-carte strong{font-size:28px;line-height:1.1}.bigm-aud-carte small{color:#50575e}.bigm-aud-graphe{width:100%;max-width:960px;height:160px;background:#fff;border:1px solid #dcdcde;border-radius:10px}.bigm-aud-graphe rect{fill:#c8400a}.bigm-aud-grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:0 24px}.bigm-aud-bloc{min-width:0}.bigm-aud-choisie td{background:#fff4ec!important;font-weight:600}.bigm-aud-detail{margin:24px 0;padding:4px 20px 12px;background:#fff;border:2px solid #c8400a;border-radius:12px}</style>';
 }
 
 /*
