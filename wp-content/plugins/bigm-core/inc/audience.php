@@ -529,7 +529,7 @@ function bigm_audience_restaurants( string $debut, string $fin, int $seul = 0 ):
  * @param string $source Source enregistrée.
  */
 function bigm_audience_nom_source( string $source ): string {
-	$noms = array( 'direct' => 'Accès direct', 'google' => 'Google', 'instagram' => 'Instagram', 'facebook' => 'Facebook', 'tiktok' => 'TikTok', 'snapchat' => 'Snapchat', 'youtube' => 'YouTube', 'x' => 'X', 'ubereats' => 'Uber Eats', 'deliveroo' => 'Deliveroo', 'bing' => 'Bing', 'chatgpt' => 'ChatGPT' );
+	$noms = array( 'direct' => 'Accès direct', 'google' => 'Google', 'instagram' => 'Instagram', 'facebook' => 'Facebook', 'tiktok' => 'TikTok', 'snapchat' => 'Snapchat', 'youtube' => 'YouTube', 'x' => 'X', 'ubereats' => 'Uber Eats', 'deliveroo' => 'Deliveroo', 'bing' => 'Bing', 'chatgpt' => 'ChatGPT', 'duckduckgo' => 'DuckDuckGo', 'ecosia' => 'Ecosia', 'qwant' => 'Qwant', 'yahoo' => 'Yahoo', 'linkedin' => 'LinkedIn' );
 	$source = bigm_audience_source_canonique( $source );
 	return $noms[ $source ] ?? $source;
 }
@@ -713,132 +713,7 @@ function bigm_audience_nombre( $n ): string {
 	return number_format_i18n( (float) $n, is_float( $n ) && floor( $n ) !== $n ? 1 : 0 );
 }
 
-/**
- * La page Audience.
- */
-function bigm_audience_page(): void {
-	$jours = isset( $_GET['jours'] ) ? absint( $_GET['jours'] ) : 30; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-	list( $debut, $fin ) = bigm_audience_periode( $jours );
-	$source  = isset( $_GET['source'] ) ? sanitize_text_field( rawurldecode( wp_unslash( (string) $_GET['source'] ) ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-	$s       = bigm_audience_stats( $debut, $fin );
-	$pct     = static fn( $part, $tout ): string => $tout ? round( 100 * $part / $tout ) . ' %' : '—';
-	$libelle = array(
-		'accueil' => 'Accueil', 'carte' => 'La carte', 'categorie' => 'Catégories', 'produit' => 'Fiches produits', 'restaurant' => 'Fiches restaurants',
-		'article' => 'Articles', 'actualites' => 'Actualités', 'concours' => 'Jeux concours', 'page' => 'Autres pages', 'erreur' => 'Pages introuvables', 'recherche' => 'Recherche', 'autre' => 'Autres',
-	);
-	$premier = get_option( 'bigm_audience_depuis' );
-	echo '<div class="wrap"><h1>Audience du site</h1>';
-	echo '<p>Tous les visiteurs, qu’ils acceptent ou refusent les cookies : mesure anonyme faite par le site lui-même, sans cookie (exemptée de consentement par la CNIL). Les comptes de l’équipe connectés ne sont pas comptés. Google Analytics, lui, ne compte que ceux qui acceptent.' . ( $premier ? ' Mesure active depuis le ' . esc_html( wp_date( 'j F Y', strtotime( (string) $premier ) ) ) . '.' : '' ) . '</p>';
-	echo '<p>';
-	foreach ( array( 7 => '7 jours', 30 => '30 jours', 90 => '3 mois', 365 => '12 mois' ) as $j => $nom ) {
-		echo $j === $s['jours'] ? '<strong>' . esc_html( $nom ) . '</strong> · ' : '<a href="' . esc_url( add_query_arg( 'jours', $j ) ) . '">' . esc_html( $nom ) . '</a> · ';
-	}
-	echo 'du ' . esc_html( wp_date( 'j M Y', strtotime( $debut ) ) ) . ' au ' . esc_html( wp_date( 'j M Y', strtotime( $fin ) ) ) . ' · <a href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=bigm_audience_export&jours=' . $s['jours'] ), 'bigm_audience_export' ) ) . '">Exporter (CSV)</a></p>';
-
-	$cartes = array(
-		array( 'Visiteurs', bigm_audience_nombre( $s['visiteurs'] ), bigm_audience_nombre( $s['visiteurs_jour'] ) . ' par jour en moyenne' ),
-		array( 'Visites', bigm_audience_nombre( $s['visites'] ), bigm_audience_nombre( $s['pages_par_visite'] ) . ' pages par visite' ),
-		array( 'Pages vues', bigm_audience_nombre( $s['vues'] ), '' ),
-		array( 'Temps par visite', bigm_audience_duree( $s['duree_visite'] ), bigm_audience_duree( $s['duree_page'] ) . ' par page' ),
-	);
-	echo '<div class="bigm-aud-cartes">';
-	foreach ( $cartes as $c ) {
-		echo '<div class="bigm-aud-carte"><span>' . esc_html( $c[0] ) . '</span><strong>' . esc_html( $c[1] ) . '</strong><small>' . esc_html( $c[2] ) . '</small></div>';
-	}
-	echo '</div><p class="description">Visiteurs : personnes différentes chaque jour, additionnées sur la période (un visiteur qui revient trois jours compte trois fois : la mesure ne le reconnaît pas d’un jour à l’autre, c’est ce qui la dispense de consentement).</p>';
-
-	// Graphique par jour (visiteurs), en SVG.
-	$max = max( 1, ...array_map( static fn( $r ) => (int) $r['visiteurs'], $s['par_jour'] ?: array( array( 'visiteurs' => 1 ) ) ) );
-	$par = array_column( $s['par_jour'], null, 'jour' );
-	$nb  = $s['jours'];
-	$l   = max( 2, (int) floor( 900 / $nb ) );
-	echo '<h2>Visiteurs par jour</h2><svg class="bigm-aud-graphe" viewBox="0 0 ' . ( $l * $nb ) . ' 160" preserveAspectRatio="none" role="img" aria-label="Visiteurs par jour">';
-	for ( $i = 0; $i < $nb; $i++ ) {
-		$j = wp_date( 'Y-m-d', strtotime( $debut . ' 12:00' ) + $i * DAY_IN_SECONDS );
-		$v = (int) ( $par[ $j ]['visiteurs'] ?? 0 );
-		$h = (int) round( 150 * $v / $max );
-		echo '<rect x="' . ( $i * $l + 1 ) . '" y="' . ( 160 - $h ) . '" width="' . max( 1, $l - 2 ) . '" height="' . $h . '"><title>' . esc_html( wp_date( 'D j M', strtotime( $j ) ) . ' : ' . $v . ' visiteurs, ' . ( $par[ $j ]['vues'] ?? 0 ) . ' pages vues' ) . '</title></rect>';
-	}
-	echo '</svg>';
-
-	$tableau = static function ( string $titre, array $entetes, array $lignes ): void {
-		echo '<div class="bigm-aud-bloc"><h2>' . esc_html( $titre ) . '</h2><table class="widefat striped"><thead><tr>';
-		foreach ( $entetes as $e ) {
-			echo '<th scope="col">' . esc_html( $e ) . '</th>';
-		}
-		echo '</tr></thead><tbody>';
-		if ( ! $lignes ) {
-			echo '<tr><td colspan="' . count( $entetes ) . '">Pas encore de données.</td></tr>';
-		}
-		foreach ( $lignes as $l ) {
-			echo '<tr>';
-			foreach ( $l as $c ) {
-				echo '<td>' . esc_html( (string) $c ) . '</td>';
-			}
-			echo '</tr>';
-		}
-		echo '</tbody></table></div>';
-	};
-	echo '<div class="bigm-aud-grille">';
-	$tot_app = array_sum( array_map( 'intval', array_column( $s['appareils'], 'visiteurs' ) ) );
-	$tableau( 'Appareils', array( 'Appareil', 'Visiteurs', 'Part' ), array_map( static fn( $r ) => array( ucfirst( $r['appareil'] ), bigm_audience_nombre( $r['visiteurs'] ), $pct( $r['visiteurs'], $tot_app ) ), $s['appareils'] ) );
-	$tot_src = array_sum( array_map( 'intval', array_column( $s['sources'], 'visites' ) ) );
-	echo '<div class="bigm-aud-bloc" id="provenance"><h2>Provenance des visites</h2><table class="widefat striped"><thead><tr><th scope="col">Source</th><th scope="col">Visites</th><th scope="col">Part</th></tr></thead><tbody>';
-	if ( ! $s['sources'] ) {
-		echo '<tr><td colspan="3">Pas encore de données.</td></tr>';
-	}
-	foreach ( $s['sources'] as $r ) {
-		$nom = 'direct' === $r['source'] ? 'Accès direct (lien enregistré, appli, QR code…)' : bigm_audience_nom_source( (string) $r['source'] );
-		$url = add_query_arg( array( 'jours' => $s['jours'], 'source' => rawurlencode( (string) $r['source'] ) ), admin_url( 'admin.php?page=bigm-audience' ) ) . '#detail-source';
-		echo '<tr' . ( $source === $r['source'] ? ' class="bigm-aud-choisie"' : '' ) . '><td><a href="' . esc_url( $url ) . '" title="Pages où ces visiteurs sont arrivés">' . esc_html( $nom ) . '</a></td><td>' . esc_html( bigm_audience_nombre( $r['visites'] ) ) . '</td><td>' . esc_html( $pct( $r['visites'], $tot_src ) ) . '</td></tr>';
-	}
-	echo '</tbody></table><p class="description">Cliquez sur une source pour voir les pages où ses visiteurs sont arrivés.</p></div>';
-	$tableau( 'Pages vues par rubrique', array( 'Rubrique', 'Pages vues', 'Part' ), array_map( static fn( $r ) => array( $libelle[ $r['type_page'] ] ?? ucfirst( (string) $r['type_page'] ), bigm_audience_nombre( $r['vues'] ), $pct( $r['vues'], $s['vues'] ) ), $s['types'] ) );
-	$tableau(
-		'Emplacements (partenaires, bannières)',
-		array( 'Emplacement', 'Affichages', 'Clics', 'Taux de clic' ),
-		array_map( static fn( $r ) => array( $r['emplacement'], bigm_audience_nombre( $r['affichages'] ), bigm_audience_nombre( $r['clics'] ), $r['affichages'] ? round( 100 * $r['clics'] / $r['affichages'], 1 ) . ' %' : '—' ), $s['emplacements'] )
-	);
-	echo '</div>';
-	$noms = array();
-	$rest = bigm_audience_restaurants( $debut, $fin );
-	foreach ( array_keys( $rest ) as $id ) {
-		$noms[ $id ] = get_the_title( $id );
-	}
-	$tableau(
-		'Restaurants',
-		array( 'Restaurant', 'Visiteurs', 'Vues de la fiche', 'Temps moyen', 'Itinéraire', 'Appeler', 'Commander', 'Taux d’action', 'Provenance principale' ),
-		array_map(
-			static function ( $id, $r ) use ( $noms ) {
-				$vues = max( $r['fiche'], $r['vues'] );
-				arsort( $r['sources'] );
-				return array( $noms[ $id ] ?: '#' . $id, bigm_audience_nombre( $r['visiteurs'] ), bigm_audience_nombre( $vues ), $r['duree'] ? bigm_audience_duree( (int) $r['duree'] ) : '—', bigm_audience_nombre( $r['itineraire'] ), bigm_audience_nombre( $r['appel'] ), bigm_audience_nombre( $r['commande'] ), $vues ? round( 100 * $r['actions'] / $vues, 1 ) . ' %' : '—', $r['sources'] ? bigm_audience_nom_source( (string) array_key_first( $r['sources'] ) ) : '—' );
-			},
-			array_keys( $rest ),
-			$rest
-		)
-	);
-	if ( '' !== $source ) {
-		$det = bigm_audience_detail_source( $debut, $fin, $source );
-		$nom = 'direct' === $det['source'] ? 'accès direct' : bigm_audience_nom_source( $det['source'] );
-		echo '<div class="bigm-aud-detail" id="detail-source"><h2>Visites depuis ' . esc_html( $nom ) . ' : ' . esc_html( bigm_audience_nombre( $det['visites'] ) ) . '</h2>'
-			. '<p><a href="' . esc_url( add_query_arg( 'jours', $s['jours'], admin_url( 'admin.php?page=bigm-audience' ) ) . '#provenance' ) . '">Fermer le détail</a></p>';
-		echo '<div class="bigm-aud-grille">';
-		$tableau(
-			'Pages d’arrivée sur le site',
-			array( 'Page', 'Visites', 'Temps moyen' ),
-			array_map( static fn( $r ) => array( $r['chemin'], bigm_audience_nombre( $r['visites'] ), $r['duree'] ? bigm_audience_duree( (int) $r['duree'] ) : '—' ), $det['arrivees'] )
-		);
-		if ( ! in_array( $det['source'], array( 'direct', 'google', 'bing', 'yahoo', 'duckduckgo', 'ecosia', 'qwant' ), true ) ) {
-			$tableau( 'Pages d’origine (sur ' . $nom . ')', array( 'Page', 'Visites' ), array_map( static fn( $r ) => array( $r['referent'], bigm_audience_nombre( $r['visites'] ) ), $det['origines'] ) );
-		}
-		echo '</div><p class="description">Page d’arrivée : la première page vue pendant la visite. Pages d’origine : la page de l’autre site où se trouvait le lien, sans ses paramètres, enregistrée depuis le ' . esc_html( wp_date( 'j F Y', strtotime( (string) get_option( 'bigm_audience_referent_depuis', wp_date( 'Y-m-d' ) ) ) ) ) . ' (vide pour les moteurs de recherche, les applis et les liens de campagne : ils ne la transmettent pas).</p></div>';
-	}
-	$tableau( 'Pages les plus vues', array( 'Page', 'Pages vues', 'Visiteurs', 'Temps moyen' ), array_map( static fn( $r ) => array( $r['chemin'], bigm_audience_nombre( $r['vues'] ), bigm_audience_nombre( $r['visiteurs'] ), $r['duree'] ? bigm_audience_duree( (int) $r['duree'] ) : '—' ), $s['pages'] ) );
-	echo '<p class="description">Restaurants : visiteurs, temps et provenance viennent de la mesure sans cookie du site ; vues de la fiche et clics (Itinéraire, Appeler, Commander) viennent de StoreLocatore (comptés pour tous les visiteurs aussi). Taux d’action = clics ÷ vues de la fiche. Les mêmes chiffres sont dans Restaurants → Tableau de bord. Emplacements : chaque bannière des sliders est comptée (affichée à l’écran, cliquée). Pour un autre emplacement, ajouter l’attribut <code>data-bigm-pub="Nom de l’emplacement"</code> sur le lien ou le bloc. Données gardées 13 mois. Le réglage « Mesure d’audience » de Réglages Big M l’arrête. Pour la politique de confidentialité : code court <code>[bigm_audience_opposition]</code> (bouton « Ne plus être compté »).</p>';
-	echo '</div>';
-	echo '<style>.bigm-aud-cartes{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:16px 0 6px}.bigm-aud-carte{background:#fff;border:1px solid #dcdcde;border-radius:10px;padding:14px 16px;display:grid;gap:4px}.bigm-aud-carte span{color:#50575e}.bigm-aud-carte strong{font-size:28px;line-height:1.1}.bigm-aud-carte small{color:#50575e}.bigm-aud-graphe{width:100%;max-width:960px;height:160px;background:#fff;border:1px solid #dcdcde;border-radius:10px}.bigm-aud-graphe rect{fill:#c8400a}.bigm-aud-grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:0 24px}.bigm-aud-bloc{min-width:0}.bigm-aud-choisie td{background:#fff4ec!important;font-weight:600}.bigm-aud-detail{margin:24px 0;padding:4px 20px 12px;background:#fff;border:2px solid #c8400a;border-radius:12px}</style>';
-}
+// La page Audience et le widget du tableau de bord : inc/audience-admin.php.
 
 /*
  * Export CSV : un tableau par jour, puis les pages, les sources et les emplacements.

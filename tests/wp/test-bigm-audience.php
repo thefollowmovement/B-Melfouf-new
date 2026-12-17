@@ -142,6 +142,26 @@ $req->set_param( 'fin', $jour );
 $rep = rest_do_request( $req );
 $ok( 200 === $rep->get_status() && 4 === $rep->get_data()['vues'], 'chiffres d’une période pour un administrateur' );
 
+WP_CLI::log( 'Tableau de bord et widget' );
+$tb = bigm_audience_tableau( 7 );
+$ok( 7 === count( $tb['par_jour'] ) && 24 === count( $tb['heures'] ) && isset( $tb['totaux']['visiteurs'], $tb['precedent']['debut'] ), 'tableau : un point par jour, 24 heures, période précédente' );
+$ok( wp_date( 'Y-m-d', strtotime( $tb['debut'] . ' 12:00' ) - DAY_IN_SECONDS ) === $tb['precedent']['fin'] && 7 === (int) round( ( strtotime( $tb['precedent']['fin'] ) - strtotime( $tb['precedent']['debut'] ) ) / DAY_IN_SECONDS ) + 1, 'période précédente : les 7 jours juste avant' );
+ob_start();
+bigm_audience_page();
+$page = (string) ob_get_clean();
+$ok( str_contains( $page, 'id="bigm-aud"' ) && wp_script_is( 'bigm-audience-admin', 'enqueued' ) && wp_style_is( 'bigm-audience-admin', 'enqueued' ), 'page Audience : conteneur, script et style' );
+ob_start();
+bigm_audience_widget();
+$w = (string) ob_get_clean();
+$ok( str_contains( $w, 'Visiteurs aujourd’hui' ) && 7 === substr_count( $w, 'bigm-audw__barre"' ) && str_contains( $w, 'page=bigm-audience' ), 'widget : aujourd’hui, 7 jours, lien vers le tableau de bord' );
+$req = new WP_REST_Request( 'GET', '/bigm/v1/audience/source' );
+$req->set_param( 'source', 'direct' );
+$rep = rest_do_request( $req );
+$ok( 200 === $rep->get_status() && 'Accès direct' === $rep->get_data()['nom'], 'API du panneau : détail d’une provenance' );
+wp_set_current_user( 0 );
+$ok( in_array( rest_do_request( $req )->get_status(), array( 401, 403 ), true ), 'API du panneau fermée aux visiteurs' );
+wp_set_current_user( (int) get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) )[0] );
+
 WP_CLI::log( 'Sel du jour' );
 $h1 = bigm_audience_visiteur( '2001-03-14', '203.0.113.5', $ua );
 $h2 = bigm_audience_visiteur( '2001-03-15', '203.0.113.5', $ua );
